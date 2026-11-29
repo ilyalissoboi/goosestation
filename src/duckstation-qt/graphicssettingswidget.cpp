@@ -170,7 +170,7 @@ GraphicsSettingsWidget::GraphicsSettingsWidget(SettingsWindow* dialog, QWidget* 
     m_ui.formLayout_2->insertRow(row + 1, m_bezel_scaling_note);
     m_ui.formLayout_7->getWidgetPosition(m_ui.label_11, &row, &role);
     m_bezel_position_note = make_note();
-    m_ui.formLayout_7->insertRow(row + 2, m_bezel_position_note);
+    m_ui.formLayout_7->insertRow(row + 1, m_bezel_position_note);
   }
   SettingWidgetBinder::BindWidgetToEnumSetting(sif, m_ui.gpuLineDetectMode, "GPU", "LineDetectMode",
                                                &Settings::ParseLineDetectModeName, &Settings::GetLineDetectModeName,

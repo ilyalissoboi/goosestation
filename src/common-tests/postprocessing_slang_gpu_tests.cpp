@@ -83,7 +83,8 @@ const std::string PROBE_SHADER = std::string("#version 450\n"
 // A bezel: magenta over the whole viewport but a box in the middle (a quarter of each side in), which shows the picture
 // (Source) stretched over the box.
 const std::string FRAME_SHADER = std::string("#version 450\n"
-                                             "layout(std140, set = 0, binding = 0) uniform UBO { mat4 MVP; } global;\n") +
+                                             "layout(std140, set = 0, binding = 0) uniform UBO { mat4 MVP; } "
+                                             "global;\n") +
                                  VERTEX_STAGE +
                                  "#pragma stage fragment\n"
                                  "layout(location = 0) in vec2 vTexCoord;\n"
@@ -119,7 +120,8 @@ constexpr u32 MAGENTA = 0xFFFF00FFu;
 
 // Spins for a while per pixel, so the preset's own GPU time stands out from the stage's copies.
 const std::string SLOW_SHADER = std::string("#version 450\n"
-                                            "layout(std140, set = 0, binding = 0) uniform UBO { mat4 MVP; } global;\n") +
+                                            "layout(std140, set = 0, binding = 0) uniform UBO { mat4 MVP; } "
+                                            "global;\n") +
                                 VERTEX_STAGE +
                                 "#pragma stage fragment\n"
                                 "layout(location = 0) in vec2 vTexCoord;\n"
@@ -501,7 +503,10 @@ TEST_F(SlangGPU, GPUTimeCountsThePresetsOwnWork)
   {
     gpu_ms += g_gpu_device->GetAndResetAccumulatedGPUTime();
     if (gpu_ms < 0.25f * static_cast<float>(wall_ms))
-      Common::Timer::SleepUntil(Common::Timer::GetCurrentValue() + Common::Timer::ConvertMillisecondsToValue(10), false);
+    {
+      Common::Timer::SleepUntil(Common::Timer::GetCurrentValue() + Common::Timer::ConvertMillisecondsToValue(10),
+                                false);
+    }
   }
   g_gpu_device->SetGPUTimingEnabled(false);
   // The slow passes take most of the time those frames took: a GPU time that misses them is a small fraction.

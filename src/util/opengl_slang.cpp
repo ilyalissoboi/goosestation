@@ -103,7 +103,8 @@ bool OpenGLSlangChain::Frame(GPUTexture* input, GPUTexture* output, u64 frame_co
   const libra_image_gl_t out = {dst->GetGLId(), GL_RGBA8, dst->GetWidth(), dst->GetHeight()};
   frame_gl_opt_t frame_opt;
   const libra_viewport_t vp = {0.0f, 0.0f, dst->GetWidth(), dst->GetHeight()};
-  const libra_error_t err = m_frame(&m_chain, static_cast<size_t>(frame_count), in, out, &vp, nullptr, Librashader::MakeFrameOptions(options, &frame_opt));
+  const libra_error_t err = m_frame(&m_chain, static_cast<size_t>(frame_count), in, out, &vp, nullptr,
+                                    Librashader::MakeFrameOptions(options, &frame_opt));
 
   // librashader binds framebuffers, programs, vertex arrays, textures and samplers of its own.
   dev.InvalidateCachedState();

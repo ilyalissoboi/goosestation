@@ -93,8 +93,9 @@ bool D3D11SlangChain::Frame(GPUTexture* input, GPUTexture* output, u64 frame_cou
 
   frame_d3d11_opt_t frame_opt;
   const libra_viewport_t vp = {0.0f, 0.0f, dst->GetWidth(), dst->GetHeight()};
-  const libra_error_t err = m_frame(&m_chain, nullptr /* the immediate context */, static_cast<size_t>(frame_count),
-                                    src->GetD3DSRV(), dst->GetD3DRTV(), &vp, nullptr, Librashader::MakeFrameOptions(options, &frame_opt));
+  const libra_error_t err =
+    m_frame(&m_chain, nullptr /* the immediate context */, static_cast<size_t>(frame_count), src->GetD3DSRV(),
+            dst->GetD3DRTV(), &vp, nullptr, Librashader::MakeFrameOptions(options, &frame_opt));
 
   // librashader binds shaders, states, buffers and views of its own.
   dev.InvalidateCachedState();

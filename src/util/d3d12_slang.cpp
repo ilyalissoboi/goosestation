@@ -114,7 +114,8 @@ bool D3D12SlangChain::Frame(GPUTexture* input, GPUTexture* output, u64 frame_cou
 
   ID3D12GraphicsCommandList4* const cmdlist = dev.GetCommandList();
   const libra_error_t err =
-    m_frame(&m_chain, cmdlist, static_cast<size_t>(frame_count), in, out, &vp, nullptr, Librashader::MakeFrameOptions(options, &frame_opt));
+    m_frame(&m_chain, cmdlist, static_cast<size_t>(frame_count), in, out, &vp, nullptr,
+            Librashader::MakeFrameOptions(options, &frame_opt));
   m_last_frame_fence = dev.GetCurrentFenceValue();
 
   // librashader bound descriptor heaps, a root signature and a pipeline of its own. The device sets its heaps only

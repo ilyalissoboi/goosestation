@@ -72,7 +72,8 @@ Availability LoadFromPath(const std::string& path);
 
 /// Parses a preset, with core name "GooseStation" and the given runtime (unless LIBRA_PRESET_CTX_RUNTIME_NONE) for
 /// its wildcards, and with the original-aspect uniforms (_HAS_ORIGINALASPECT_UNIFORMS, read from the frame options'
-/// aspect ratio) when asked. On success *out owns the preset (free it with Common().preset_free, or hand it to a chain).
+/// aspect ratio) when asked. On success *out owns the preset (free it with Common().preset_free, or hand it to a
+/// chain).
 bool LoadPreset(const std::string& path, LIBRA_PRESET_CTX_RUNTIME runtime, bool original_aspect_uniforms,
                 libra_shader_preset_t* out, Error* error);
 

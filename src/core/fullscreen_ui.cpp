@@ -228,7 +228,8 @@ struct PostProcessingStageInfo
 {
   std::string name;
   std::vector<PostProcessing::ShaderOption> options;
-  /// A slang stage's "Draw over the whole screen" (its switch, else whether it's a bezel by its folder); none for others.
+  /// A slang stage's "Draw over the whole screen" (its switch, else whether it's a bezel by its folder); none for
+  /// others.
   std::optional<bool> whole_screen;
 };
 
@@ -6837,7 +6838,8 @@ void FullscreenUI::DrawPostProcessingSettingsPage()
       bool value = si.whole_screen.value();
       if (ToggleButton(FSUI_ICONSTR(ICON_FA_TV, "Draw over the whole screen"),
                        FSUI_CSTR("Lets a bezel preset draw around the game over the whole screen. On by itself for "
-                                 "presets in a bezel folder; games that aren't 4:3 are drawn into the picture instead."),
+                                 "presets in a bezel folder; games that aren't 4:3 are drawn into the picture "
+                                 "instead."),
                        &value))
       {
         si.whole_screen = value;

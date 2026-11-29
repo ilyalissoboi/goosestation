@@ -122,7 +122,8 @@ bool VulkanSlangChain::Frame(GPUTexture* input, GPUTexture* output, u64 frame_co
   frame_vk_opt_t frame_opt;
   const libra_viewport_t vp = {0.0f, 0.0f, dst->GetWidth(), dst->GetHeight()};
   const libra_error_t err =
-    m_frame(&m_chain, dev.GetCurrentCommandBuffer(), static_cast<size_t>(frame_count), in, out, &vp, nullptr, Librashader::MakeFrameOptions(options, &frame_opt));
+    m_frame(&m_chain, dev.GetCurrentCommandBuffer(), static_cast<size_t>(frame_count), in, out, &vp, nullptr,
+            Librashader::MakeFrameOptions(options, &frame_opt));
   m_last_frame_fence = dev.GetCurrentFenceCounter();
 
   // librashader leaves the output as a colour attachment, with pipelines and descriptor sets of its own bound.

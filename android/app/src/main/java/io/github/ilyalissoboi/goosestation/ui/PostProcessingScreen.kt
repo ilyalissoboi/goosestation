@@ -475,7 +475,7 @@ private fun StagePage(
                 kind = ButtonKind.Danger,
             )
         }
-        OptionRows(stage, onWholeScreen = { model.setWholeScreen(chain, index, it) }) { option, values ->
+        OptionRows(stage, chain, onWholeScreen = { model.setWholeScreen(chain, index, it) }) { option, values ->
             model.setOption(chain, index, option, values)
         }
     }
@@ -489,10 +489,11 @@ const val WHOLE_SCREEN_NOTE =
 @Composable
 private fun OptionRows(
     stage: Stage,
+    chain: Chain,
     onWholeScreen: (Boolean) -> Unit,
     onSet: (ShaderOptionInfo, List<Float>) -> Unit,
 ) {
-    for (row in stageRows(stage)) {
+    for (row in stageRows(stage, chain)) {
         when (row) {
             is OptionRow.WholeScreen ->
                 SwitchRow(

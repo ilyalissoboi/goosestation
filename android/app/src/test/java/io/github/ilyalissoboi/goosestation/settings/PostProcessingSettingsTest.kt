@@ -59,6 +59,14 @@ class PostProcessingSettingsTest {
     }
 
     @Test
+    fun theInternalChainHasNoWholeScreenSwitch() {
+        // It shades the picture at the internal resolution, never the screen: the switch couldn't do anything there.
+        val info = StageInfo("bezel/x.slangp", "Slang", emptyArray(), "", wholeScreen = true)
+        assertEquals(emptyList<OptionRow>(), stageRows(Stage.of(info), Chain.Internal))
+        assertEquals(listOf(OptionRow.WholeScreen(true)), stageRows(Stage.of(info), Chain.Display))
+    }
+
+    @Test
     fun aShaderShowsItsCostBesideItsKind() {
         assertEquals("Slang · light", Shader("bezel/x.slangp", ShaderKind.Slang, "light").summary())
         assertEquals("GLSL", glsl.summary())

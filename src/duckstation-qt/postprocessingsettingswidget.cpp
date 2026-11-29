@@ -201,9 +201,11 @@ void PostProcessingChainConfigWidget::updateButtonsAndConfigPane(std::optional<u
   const SettingsInterface& si = getSettingsInterfaceToUpdate();
   std::vector<PostProcessing::ShaderOption> options =
     PostProcessing::Config::GetStageOptions(si, m_section, index.value());
-  // A slang stage always has a pane, for its "Draw over the whole screen" switch.
+  // A slang stage in the display chain always has a pane, for its "Draw over the whole screen" switch (the internal
+  // chain shades the picture at the internal resolution, never the screen).
   std::optional<bool> whole_screen;
-  if (PostProcessing::Slang::IsPresetName(PostProcessing::Config::GetStageShaderName(si, m_section, index.value())))
+  if (std::strcmp(m_section, PostProcessing::Config::DISPLAY_CHAIN_SECTION) == 0 &&
+      PostProcessing::Slang::IsPresetName(PostProcessing::Config::GetStageShaderName(si, m_section, index.value())))
     whole_screen = PostProcessing::Config::StageWantsWholeScreen(si, m_section, index.value());
   if (options.empty() && !whole_screen.has_value())
     return;

@@ -5574,8 +5574,12 @@ void FullscreenUI::PopulatePostProcessingChain(SettingsInterface* si, const char
     PostProcessingStageInfo psi;
     psi.name = PostProcessing::Config::GetStageShaderName(*si, section, i);
     psi.options = PostProcessing::Config::GetStageOptions(*si, section, i);
-    if (PostProcessing::Slang::IsPresetName(psi.name))
+    // Only the display chain draws on the screen; the internal one shades the picture at the internal resolution.
+    if (std::strcmp(section, PostProcessing::Config::DISPLAY_CHAIN_SECTION) == 0 &&
+        PostProcessing::Slang::IsPresetName(psi.name))
+    {
       psi.whole_screen = PostProcessing::Config::StageWantsWholeScreen(*si, section, i);
+    }
     s_postprocessing_stages.push_back(std::move(psi));
   }
 }

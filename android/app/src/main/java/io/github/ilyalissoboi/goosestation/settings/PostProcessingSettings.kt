@@ -145,10 +145,21 @@ private val COMPONENTS = listOf("Red", "Green", "Blue", "Alpha")
 /** At most this many decimals: past the precision shaders use. */
 private const val MAX_DECIMALS = 4
 
-/** A stage's rows: a slang stage's "Draw over the whole screen" switch first, then its options' rows. */
-fun stageRows(stage: Stage): List<OptionRow> =
-    (if (stage.kind == ShaderKind.Slang) listOf(OptionRow.WholeScreen(stage.wholeScreen)) else emptyList()) +
-        optionRows(stage.options)
+/**
+ * A stage's rows: a slang stage's "Draw over the whole screen" switch first (only in the display [chain]: the internal
+ * one shades the picture at the internal resolution, never the screen), then its options' rows.
+ */
+fun stageRows(
+    stage: Stage,
+    chain: Chain = Chain.Display,
+): List<OptionRow> =
+    (
+        if (stage.kind == ShaderKind.Slang && chain == Chain.Display) {
+            listOf(OptionRow.WholeScreen(stage.wholeScreen))
+        } else {
+            emptyList()
+        }
+    ) + optionRows(stage.options)
 
 /**
  * The rows for [options], in the shader's order, as desktop shows them: those without a UI name hidden, a heading

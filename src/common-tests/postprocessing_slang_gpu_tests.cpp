@@ -25,6 +25,7 @@
 #include "common/log.h"
 #include "common/memory_settings_interface.h"
 #include "common/path.h"
+#include "common/timer.h"
 
 #include "fmt/format.h"
 
@@ -116,6 +117,20 @@ const std::string ASPECT_SHADER = std::string("#version 450\n"
 
 constexpr u32 MAGENTA = 0xFFFF00FFu;
 
+// Spins for a while per pixel, so the preset's own GPU time stands out from the stage's copies.
+const std::string SLOW_SHADER = std::string("#version 450\n"
+                                            "layout(std140, set = 0, binding = 0) uniform UBO { mat4 MVP; } global;\n") +
+                                VERTEX_STAGE +
+                                "#pragma stage fragment\n"
+                                "layout(location = 0) in vec2 vTexCoord;\n"
+                                "layout(location = 0) out vec4 FragColor;\n"
+                                "layout(set = 0, binding = 2) uniform sampler2D Source;\n"
+                                "void main() {\n"
+                                "  vec4 c = texture(Source, vTexCoord);\n"
+                                "  for (int i = 0; i < 20000; i++) c = fract(c * 1.0001 + vec4(0.0001));\n"
+                                "  FragColor = c;\n"
+                                "}\n";
+
 // The picture with alpha 0, as koko-aio's last pass writes it.
 const std::string TRANSPARENT_SHADER = std::string("#version 450\n"
                                                    "layout(std140, set = 0, binding = 0) uniform UBO { mat4 MVP; } "
@@ -186,6 +201,8 @@ protected:
     WriteFile("bezel/frame.slang", FRAME_SHADER);
     WriteFile("bezel/aspect.slangp", "shaders = 1\nshader0 = aspect.slang\nscale_type0 = viewport\n");
     WriteFile("bezel/aspect.slang", ASPECT_SHADER);
+    WriteFile("p/slow.slangp", "shaders = 1\nshader0 = slow.slang\nscale_type0 = viewport\n");
+    WriteFile("p/slow.slang", SLOW_SHADER);
     WriteFile("p/transparent.slangp", "shaders = 1\nshader0 = transparent.slang\n");
     WriteFile("p/transparent.slang", TRANSPARENT_SHADER);
     WriteFile("bezel/transparent.slangp", "shaders = 1\nshader0 = ../p/transparent.slang\nscale_type0 = viewport\n");
@@ -453,6 +470,42 @@ TEST_F(SlangGPU, PresetsFromAPackKeepDrawingFrameAfterFrame)
     }
     EXPECT_GT(lit, 0u) << "the preset drew nothing";
   }
+}
+
+TEST_F(SlangGPU, GPUTimeCountsThePresetsOwnWork)
+{
+  // On Metal librashader records into a command buffer of its own: the device's GPU time must count it too. (Other
+  // renderers time from present to present, which this test doesn't do.)
+  if (g_gpu_device->GetRenderAPI() != RenderAPI::Metal)
+    GTEST_SKIP() << "Metal only";
+  LoadStage("p/slow.slangp", 1.0f);
+  const std::vector<u32> input = InputPixels();
+  GPUTexture* tex = Texture(GPUTexture::Type::Texture, &input);
+  Run(tex, Picture(true)); // built and warm
+
+  g_gpu_device->SetGPUTimingEnabled(true);
+  g_gpu_device->GetAndResetAccumulatedGPUTime();
+  GPUTexture* out = Texture(GPUTexture::Type::RenderTarget, nullptr);
+  constexpr int FRAMES = 4;
+  Common::Timer timer;
+  for (int i = 0; i < FRAMES; i++)
+  {
+    ASSERT_TRUE(m_shader->Apply(tex, nullptr, out, GSVector4i(0, 0, WIDTH, HEIGHT), WIDTH, HEIGHT, NATIVE_WIDTH,
+                                NATIVE_HEIGHT, WIDTH, HEIGHT, Picture(true)));
+  }
+  Run(tex, Picture(true)); // reading it back waits for every frame
+  const double wall_ms = timer.GetTimeMilliseconds();
+  // Completion handlers run on another thread, just after the GPU's done.
+  float gpu_ms = 0.0f;
+  for (int wait = 0; wait < 50 && gpu_ms < 0.25f * static_cast<float>(wall_ms); wait++)
+  {
+    gpu_ms += g_gpu_device->GetAndResetAccumulatedGPUTime();
+    if (gpu_ms < 0.25f * static_cast<float>(wall_ms))
+      Common::Timer::SleepUntil(Common::Timer::GetCurrentValue() + Common::Timer::ConvertMillisecondsToValue(10), false);
+  }
+  g_gpu_device->SetGPUTimingEnabled(false);
+  // The slow passes take most of the time those frames took: a GPU time that misses them is a small fraction.
+  EXPECT_GT(gpu_ms, 0.25f * static_cast<float>(wall_ms)) << "GPU " << gpu_ms << " ms of " << wall_ms << " ms";
 }
 
 #ifdef ENABLE_VULKAN

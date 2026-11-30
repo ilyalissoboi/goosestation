@@ -71,9 +71,9 @@ val emusyncAar: File =
         aar
     }
 
-// The version, from git: `git describe --dirty` (0.1-574-gec4c2bf2e) and the commit. Without git or a tag,
-// 0.0-unknown. A release's version code grows with each commit, as update/AppVersion.kt computes it (keep the two in
-// step): (MAJOR * 1000 + MINOR) * 100000 + the commits since the tag. Debug builds keep code 1, so an older checkout's
+// The version, from git: `git describe --dirty` (0.1-574-gec4c2bf2e, 0.3.1-5-g1a2b3c4) and the commit. Without git or
+// a tag, 0.0-unknown. A release's version code grows with each commit, as update/AppVersion.kt computes it (keep the two
+// in step): (MAJOR * 1000 + MINOR) * 100000 + PATCH * 10000 + the commits since the tag. Debug builds keep code 1, so an older checkout's
 // debug build always installs over a newer one's.
 fun git(vararg args: String): String =
     providers
@@ -87,14 +87,15 @@ fun git(vararg args: String): String =
 
 val gitVersion: String = git("describe", "--dirty").ifEmpty { "0.0-unknown" }
 val gitCommit: String = git("rev-parse", "HEAD").takeIf { Regex("[0-9a-f]{40}").matches(it) }.orEmpty()
-val versionPattern = Regex("""^(\d+)\.(\d+)(?:-(\d+)-g[0-9a-f]+)?(-dirty)?$""")
+val versionPattern = Regex("""^(\d+)\.(\d+)(?:\.(\d+))?(?:-(\d+)-g[0-9a-f]+)?(-dirty)?$""")
 val gitVersionCode: Int =
-    versionPattern.matchEntire(gitVersion)?.destructured?.let { (major, minor, count) ->
-        val (ma, mi, n) = Triple(major.toInt(), minor.toInt(), count.ifEmpty { "0" }.toInt())
-        if (ma > 20 || mi > 999 || n > 99_999) {
+    versionPattern.matchEntire(gitVersion)?.destructured?.let { (major, minor, patch, count) ->
+        val (ma, mi) = major.toInt() to minor.toInt()
+        val (pa, n) = patch.ifEmpty { "0" }.toInt() to count.ifEmpty { "0" }.toInt()
+        if (ma > 20 || mi > 999 || pa > 9 || n > 9_999) {
             throw GradleException("$gitVersion is past what a version code can hold (see build.gradle.kts).")
         }
-        (ma * 1000 + mi) * 100_000 + n
+        (ma * 1000 + mi) * 100_000 + pa * 10_000 + n
     } ?: run {
         // A release run's build must have a version code that grows: 1 couldn't install over any release.
         if (providers
@@ -103,7 +104,9 @@ val gitVersionCode: Int =
                 .orEmpty()
                 .isNotEmpty()
         ) {
-            throw GradleException("$gitVersion isn't a MAJOR.MINOR version from git describe (see docs/releasing.md).")
+            throw GradleException(
+                "$gitVersion isn't a MAJOR.MINOR[.PATCH] version from git describe (see docs/releasing.md).",
+            )
         }
         1
     }

@@ -2,13 +2,15 @@
 
 ## Version numbers
 
-A version is an annotated tag `MAJOR.MINOR` plus the number of commits since it, as `git describe`
-prints it: `0.1-47-g1234abc` is the 47th commit after the `0.1` tag. Every build reads it the same
-way, so each commit has its own number without tagging it:
+A version is an annotated tag, `MAJOR.MINOR` or, for a bugfix release, `MAJOR.MINOR.PATCH` (PATCH 1 to 9), plus the
+number of commits since it, as `git describe` prints it: `0.1-47-g1234abc` is the 47th commit after the `0.1` tag, and
+`0.3.1-5-g1234abc` the 5th after `0.3.1`. Every build reads it the same way, so each commit has its own number without
+tagging it:
 
 - the version shown in the app, the logs, the HTTP user agent and memory card sync
   (`src/scmversion/gen_scmversion.*`);
-- the Windows version info, `0.1.47.0` (`src/scmversion/update_rc_version.bat`);
+- the Windows version info, MAJOR.MINOR.PATCH.COMMITS: `0.1.0.47`, `0.3.1.5`
+  (`src/scmversion/update_rc_version.bat`);
 - the macOS bundle version (`get_scm_version` in `CMakeModules/GooseStationUtils.cmake`) and the
   AppStream release (`scripts/generate-metainfo.sh`).
 
@@ -17,7 +19,7 @@ channel tags below. Without an annotated tag the version is empty (the Windows f
 `1.0.0.1` placeholder) and the release job refuses to publish.
 
 `0.1` sits on `a5bf1ba5cee7`, the DuckStation commit GooseStation is based on, so the count is
-GooseStation's own commits. A new `MAJOR.MINOR` tag on a later commit starts the count again:
+GooseStation's own commits. A new tag on a later commit starts the count again:
 
 ```bash
 git tag -a 0.2 -m "GooseStation 0.2" <commit>
@@ -49,12 +51,12 @@ Each channel has a single release, so the release history does not grow with eve
 
 ## Versioned releases
 
-A versioned release, "GooseStation 0.2", is a full release of its own on the version's annotated tag. It's marked
-Latest, and later runs never replace or delete it. It's published by the same workflow, from the same builds as
-the Preview it refreshes:
+A versioned release, "GooseStation 0.2" or "GooseStation 0.3.1", is a full release of its own on the version's annotated
+tag. It's marked Latest, and later runs never replace or delete it. It's published by the same workflow, from the same
+builds as the Preview it refreshes:
 
-1. On a branch, add its release notes as `docs/releases/MAJOR.MINOR.md` (what players notice since the last
-   version, and known limits), and merge it to `master`. Wrap it as the other docs are:
+1. On a branch, add its release notes as `docs/releases/<version>.md` (`0.2.md`, `0.3.1.md`: what players notice
+   since the last version, and known limits), and merge it to `master`. Wrap it as the other docs are:
    `scripts/release/release_notes.py` joins each paragraph and list item onto one line, since GitHub shows every
    line break in a release's notes, and leaves out the licence header (try it on the file to see the result).
 2. Tag `master`'s commit, once its CI run passed (as under [Version numbers](#version-numbers)):
@@ -71,10 +73,10 @@ the Preview it refreshes:
    ```
 
 Before publishing anything, `create-release` checks that the run is on `master`, that `git describe` gives exactly
-`MAJOR.MINOR` (the tag is on this commit; a later push to `master` makes it `0.2-1-g…`), that the notes exist, and
-that the version has no release yet. It then replaces Preview ("Preview 0.2"), and publishes "GooseStation 0.2" with
-the same files and the notes. The builds name the Preview channel for updates, so they're offered the next Preview.
-dev's Rolling release isn't marked Latest, so it can't take that from a versioned release.
+`MAJOR.MINOR` or `MAJOR.MINOR.PATCH` (the tag is on this commit; a later push to `master` makes it `0.2-1-g…`), that the
+notes exist, and that the version has no release yet. It then replaces Preview ("Preview 0.2"), and publishes
+"GooseStation 0.2" with the same files and the notes. The builds name the Preview channel for updates, so they're
+offered the next Preview. dev's Rolling release isn't marked Latest, so it can't take that from a versioned release.
 
 ## The updater
 
@@ -167,8 +169,9 @@ beside it.
 ### Versions on Android
 
 `versionName` is `git describe`'s version. Android installs an update only over a lower `versionCode`, so a
-release's grows with every commit: `(MAJOR × 1000 + MINOR) × 100000 + N`, where N is the commits since the tag
-(`0.1-574-g…` is 100574). A new tag gives a higher code, as long as MINOR or MAJOR goes up. Debug builds keep code
+release's grows with every commit: `(MAJOR × 1000 + MINOR) × 100000 + PATCH × 10000 + N`, where N is the commits
+since the tag, at most 9,999 (`0.1-574-g…` is 100574, `0.3.1-5-g…` 310005). A new tag gives a higher code, as long as
+PATCH, MINOR or MAJOR goes up: 0.3.1 is above every 0.3 commit, and 0.4 above every 0.3.x one. Debug builds keep code
 1.
 
 ### Updates on Android
@@ -188,6 +191,13 @@ CheckAtStartup` and `UpdateTag`. The check:
 
 To check it after a release: install the previous release's APK, open the app (or Settings → Interface → Check now),
 and update from the library's banner. Version under Settings → Interface should then show the new number.
+
+**Apps before patch versions can't read one.** Builds up to 0.3's commits read a release's version with the
+`MAJOR.MINOR` pattern only, so a channel release titled with a patch version ("Preview 0.3.1") comes out unreadable to
+them, and they offer nothing. Before the first patch release, publish an ordinary Preview from `master` (its version
+is still `0.3-N`, which they read, and its app reads patch versions), and let Android installs take it from the
+updater; then tag and run the versioned release. An install that skipped that Preview needs the patch release's APK
+installed by hand, once: it has the same key and a higher code, so it installs over the old one and keeps its data.
 
 ## Runtime resources
 

@@ -198,6 +198,9 @@ them, and they offer nothing. Before the first patch release, publish an ordinar
 is still `0.3-N`, which they read, and its app reads patch versions), and let Android installs take it from the
 updater; then tag and run the versioned release. An install that skipped that Preview needs the patch release's APK
 installed by hand, once: it has the same key and a higher code, so it installs over the old one and keeps its data.
+With the tag on that Preview's commit, as 0.3.1 was (on `0.3-8-g1c184b419`), installs that took it report "up to
+date": the updater compares commits before codes, and they already run the release's code under the older number.
+They're offered the next Preview from a later commit as usual.
 
 ## Runtime resources
 

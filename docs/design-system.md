@@ -26,13 +26,12 @@ with an orange beak, on the dark water of a night pond.
 | The Android launcher icon's generator | [`scripts/branding/generate-android-icon.py`](../scripts/branding/generate-android-icon.py) |
 | The desktop app icon's generator | [`scripts/branding/generate-icons.py`](../scripts/branding/generate-icons.py) |
 
-The design system is also published as a browsable page with live previews of every component, in both themes:
-<https://claude.ai/artifact/BZV2gRHHmrSCzRmyWcrqwU> (ask a maintainer for access). `tokens.json` and the SVGs here are
-the same values and files.
+A browsable page with live previews of every component, in both themes, was made alongside this document. It isn't
+public, so `tokens.json`, the SVGs and this document are the reference; the page holds the same values and files.
 
 **What uses it today.** The Android app implements the dark theme and the components below. The desktop app (Qt)
-and Big Picture (Dear ImGui) still have DuckStation's look; bringing them over is open work, and the tokens are the
-source for it. When a value changes, change `tokens.json` and the implementations together.
+and Big Picture (Dear ImGui) still have DuckStation's look, apart from the app icon; bringing them over is open work,
+and the tokens are the source for it. When a value changes, change `tokens.json` and the implementations together.
 
 ## What it looks like
 
@@ -738,8 +737,6 @@ See [docs/android.md](android.md) for running them.
 
 ## Not built yet
 
-The design system defines these, and the published page previews them, but no app has them yet: a light theme on
-Android; a badge for region; the
-desktop nav rail (the Android settings' rail has its look, with their categories in place of the app's places); and
-the whole desktop app and Big Picture. Build them from the published page's previews and the
-tokens.
+The design system defines these, and the previews page shows them, but no app has them yet: a light theme on
+Android; a badge for region; the desktop nav rail (the Android settings' rail has its look, with their categories in
+place of the app's places); and the whole desktop app and Big Picture. Build them from the tokens and this document.

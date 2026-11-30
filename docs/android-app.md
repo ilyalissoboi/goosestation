@@ -1134,9 +1134,9 @@ hands it to Android's installer. The first time, the banner asks the player to a
 (Open settings, then Back). Android may install an update from the app itself without asking; when it asks, its
 question may need touch. Installed, the app closes, and starts again from the launcher.
 
-Settings → Interface has **Check for updates at start** and **Update channel** (Preview, from `master`; Rolling,
-from `dev`: desktop's `[AutoUpdater] CheckAtStartup` and `UpdateTag`, so a shared folder keeps one choice), **Check
-now**, which says what it found, and the version. In a build that can't update, only the version shows.
+Settings → Interface has **Check for updates at start** (desktop's `[AutoUpdater] CheckAtStartup`, so a shared
+folder keeps one choice), **Check now**, which says what it found, and the version. Updates come from the build's
+channel, Preview, built from `master`. In a build that can't update, only the version shows.
 
 ### Known limits
 

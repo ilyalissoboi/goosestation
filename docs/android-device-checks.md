@@ -304,5 +304,4 @@ Bluetooth pad that has them (a Guide or PS button, a D-pad that sends keys), or 
     - [ ] Update: the progress and Cancel; Cancel offers it again. Update again: Android asks to allow GooseStation to
       install apps the first time (Open settings); allowed and back, the installer runs (by touch if it asks), the app
       closes, and opened again, Settings → Interface → Version shows the new number.
-    - [ ] Settings → Interface → Check now on the same version: "GooseStation is up to date."; on Rolling before
-      `dev` has a release: "This channel has no release yet."
+    - [ ] Settings → Interface → Check now on the same version: "GooseStation is up to date."

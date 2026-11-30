@@ -823,16 +823,16 @@ object AppController {
                 ),
         )
 
-    /** The check at start, with the Interface page's settings (desktop's keys), once the core has read them. */
+    /**
+     * The check at start, on the build's channel, if the Interface page's setting (desktop's key) says so, once the
+     * core has read it.
+     */
     private fun checkForUpdatesAtStart() {
         val made = updates ?: return
         scope.launch {
-            val (enabled, tag) =
-                withContext(coreDispatcher) {
-                    InterfaceSettings.CHECK_UPDATES_AT_START.read(NativeCoreSettings) to
-                        InterfaceSettings.UPDATE_CHANNEL.read(NativeCoreSettings)
-                }
-            made.startupCheck(tag, enabled)
+            val enabled =
+                withContext(coreDispatcher) { InterfaceSettings.CHECK_UPDATES_AT_START.read(NativeCoreSettings) }
+            made.startupCheck(BuildConfig.UPDATE_CHANNEL, enabled)
         }
     }
 
@@ -1219,8 +1219,8 @@ object AppController {
         if (StartupStep.ShowSetup in steps) {
             status.clear()
             navigator.showSetup()
-            // No settings.ini yet: the defaults, on the build's own channel.
-            updates?.startupCheck(InterfaceSettings.UPDATE_CHANNEL.default, enabled = true)
+            // No settings.ini yet: Check for updates at start is on by default.
+            updates?.startupCheck(BuildConfig.UPDATE_CHANNEL, enabled = true)
             return
         }
         navigator.showLibrary()

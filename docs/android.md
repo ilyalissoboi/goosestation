@@ -253,8 +253,8 @@ The last line checks that R8 kept every class and member the native code finds b
 launch on one it didn't); the release workflow runs it too, after the scripts' Python tests (`python3 -m unittest
 discover -s android/scripts/tests -p 'test_*.py'`). A new JNI lookup needs its keep rule in `proguard-rules.pro` (see
 "The JNI glue" below). The release workflow also runs `android/scripts/tests/test-sign-apk.sh` on that unsigned APK,
-which checks `sign-apk.sh` with the test key alone. `-Pgoose.updateChannel=preview` (or `latest`) makes a release
-build that checks for updates, and `-Pgoose.updateApi=<url>` points its check at another server, as the test tiers'
+which checks `sign-apk.sh` with the test key alone. `-Pgoose.updateChannel=preview` makes a release build that
+checks for updates, and `-Pgoose.updateApi=<url>` points its check at another server, as the test tiers'
 release part does.
 
 ## The JNI glue

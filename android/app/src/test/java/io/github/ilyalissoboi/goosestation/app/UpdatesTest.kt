@@ -212,7 +212,7 @@ class UpdatesTest {
         runTest {
             val updates = updates()
             updates.startupCheck("preview", enabled = true)
-            updates.startupCheck("latest", enabled = true)
+            updates.startupCheck("preview", enabled = true)
             runCurrent()
             assertEquals(listOf("preview"), source.checks)
         }
@@ -664,7 +664,7 @@ class UpdatesTest {
             runCurrent()
             assertEquals(UpdateState.Available(newer), updates.state)
             source.result = CheckResult.UpToDate
-            updates.checkNow("latest")
+            updates.checkNow("other")
             runCurrent()
             assertEquals(UpdateState.None, updates.state)
         }

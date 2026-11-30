@@ -115,8 +115,8 @@ val gitVersionCode: Int =
 // for updates. -Pgoose.updateApi points the check elsewhere, as the test tiers' local server; an http:// one allows
 // cleartext in that build only.
 val updateChannel: String = providers.gradleProperty("goose.updateChannel").orNull.orEmpty()
-if (updateChannel !in listOf("", "preview", "latest")) {
-    throw GradleException("goose.updateChannel is \"$updateChannel\": it must be preview, latest, or empty.")
+if (updateChannel !in listOf("", "preview")) {
+    throw GradleException("goose.updateChannel is \"$updateChannel\": it must be preview or empty.")
 }
 val updateApi: String =
     providers.gradleProperty("goose.updateApi").orNull ?: "https://api.github.com/repos/ilyalissoboi/goosestation"

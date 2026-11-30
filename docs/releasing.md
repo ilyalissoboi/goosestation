@@ -17,8 +17,8 @@ tagging it:
 - the macOS bundle version (`get_scm_version` in `CMakeModules/GooseStationUtils.cmake`) and the
   AppStream release (`scripts/generate-metainfo.sh`).
 
-Only annotated tags count: `git describe` skips lightweight ones, such as the `preview` and `latest`
-channel tags below. Without an annotated tag the version is empty (the Windows fields keep their
+Only annotated tags count: `git describe` skips lightweight ones, such as the `preview` channel
+tag below. Without an annotated tag the version is empty (the Windows fields keep their
 `1.0.0.1` placeholder) and the release job refuses to publish.
 
 `0.1` sits on `a5bf1ba5cee7`, the DuckStation commit GooseStation is based on, so the count is
@@ -35,25 +35,20 @@ Releases are published by hand only. In this stage of development most pushes ar
 progress, and a release for each would bury the ones worth installing.
 
 1. Make sure the commit to release is on `master` and its CI run passed.
-2. Run the **Create rolling release** workflow on that branch: Actions > Create rolling release >
+2. Run the **Create rolling release** workflow on `master`: Actions > Create rolling release >
    Run workflow, or
 
    ```bash
    gh workflow run rolling-release.yml --ref master
    ```
 
-3. When the builds finish, the `create-release` job replaces the channel's release with the new
-   builds and moves its tag to the commit.
+3. When the builds finish, the `create-release` job replaces the Preview release ("Preview 0.3.1-N-g…",
+   a prerelease) with the new builds and moves its tag, `preview`, to the commit.
 
-| Branch | Release tag | Release |
-|---|---|---|
-| `master` | `preview` | "Preview 0.3.1-N-g…", a prerelease |
-| `dev` | `latest` | "Rolling release 0.3.1-N-g…", not marked Latest |
-
-Each channel has a single release, so the release history does not grow with every build. Only Preview is in use:
-there is no `dev` branch today, so no Rolling release and no `latest` tag, though the update channel setting still
-offers `latest` (Rolling on Android), which finds nothing. The workflow still builds `dev` on push and publishes its
-Rolling release when run there, so a `dev` branch would bring the channel back as it was.
+Preview is the only update channel, with a single release, so the release history does not grow with every build.
+Releases come from `master` only. The Rolling channel (`latest`, from a `dev` branch) that came with DuckStation's
+workflow was removed: there is no `dev` branch, so it never had a release. A saved `latest` falls back to Preview:
+desktop reads it as the build's own channel, and Android checks its build's channel without reading `UpdateTag`.
 
 ## Versioned releases
 
@@ -82,8 +77,7 @@ Before publishing anything, `create-release` checks that the run is on `master`,
 `MAJOR.MINOR` or `MAJOR.MINOR.PATCH` (the tag is on this commit; a later push to `master` makes it `0.2-1-g…`), that the
 notes exist, and that the version has no release yet. It then replaces Preview ("Preview 0.2"), and publishes
 "GooseStation 0.2" with the same files and the notes. The builds name the Preview channel for updates, so they're
-offered the next Preview. A Rolling release from `dev` isn't marked Latest, so it couldn't take that from a versioned
-release.
+offered the next Preview.
 
 ## The updater
 
@@ -92,7 +86,7 @@ release asset for their platform. The updater (Windows, macOS and the Linux AppI
 updates through Flatpak, and Android has its own, under [Android](#updates-on-android)) then:
 
 1. reads `https://api.github.com/repos/ilyalissoboi/goosestation/tags` and takes the commit of the
-   channel's tag (`preview`, or the one chosen under Update Channel in the Interface settings);
+   channel's tag, `preview` (Update Channel in the Interface settings lists only that one);
 2. offers an update when that commit differs from the build's own commit;
 3. reads the channel's release and downloads its asset for this platform;
 4. lists the commits in between, from the `compare` API, as the change notes.
@@ -115,8 +109,8 @@ alias `androiddebugkey`, the SDK's default passwords). It has signed every publi
 
 - **Keep a copy outside `~/.android`.** The Android tools make a new debug keystore when that one is missing, and a
   new key can't sign updates for what's installed.
-- **Its passwords are public**, so the `release` environment's branch limit, and the branch protection on `master`
-  and `dev`, are what keep it to release runs.
+- **Its passwords are public**, so the `release` environment's branch limit, and the branch protection on `master`,
+  are what keep it to release runs.
 - It also signs the debug builds made on that Mac (another ID, `.debug`, so they don't take the release's place).
 
 Release certificate SHA-256: `974ddb1ddd9788c29376486564d614082b7acbc572f213082265bd37129a93fc`
@@ -143,7 +137,7 @@ signed with it. For a fork of your own, or if the key is ever lost, the steps ar
    ```
 
 4. Set up the `release` environment: the repository's Settings → Environments → New environment, named `release`,
-   with **Deployment branches and tags** set to selected branches, `master` and `dev`. Pull requests and other
+   with **Deployment branches and tags** set to selected branches, `master`. Pull requests and other
    branches can't run a job in it, so they never see its secrets.
 5. Add its secrets and variable (the `gh` commands read the value, so it never goes in your shell history):
 
@@ -160,8 +154,8 @@ signed with it. For a fork of your own, or if the key is ever lost, the steps ar
 - `android-build` builds the release APK (R8 on) on every run, pull requests included, unsigned. It checks that R8
   kept every class and member the native code looks up by name (`android/scripts/check-jni-keeps.py`), and uploads
   the unsigned APK and R8's `mapping.txt` (for reading a release's stack traces) as `android-release-unsigned`. On
-  `master` and `dev` the APK names its update channel (`preview`, `latest`).
-- `android-sign` runs only in a release run (hand-started, on `master` or `dev`), in the `release` environment. It
+  `master` the APK names its update channel, `preview`.
+- `android-sign` runs only in a release run (hand-started, on `master`), in the `release` environment. It
   builds nothing: it signs that APK with `android/scripts/sign-apk.sh`, checks that the certificate is
   `ANDROID_CERT_SHA256`, and deletes the key. Without the secrets it fails, saying which are missing, and nothing is
   published.
@@ -183,8 +177,8 @@ PATCH, MINOR or MAJOR goes up: 0.3.1 is above every 0.3 commit, and 0.4 above ev
 ### Updates on Android
 
 Release builds from a release run check for updates (debug and local builds don't), at start when **Check for
-updates at start** is on, or with **Check now** in Settings → Interface. They share desktop's `[AutoUpdater]
-CheckAtStartup` and `UpdateTag`. The check:
+updates at start** is on, or with **Check now** in Settings → Interface, on their build's channel, `preview`. They
+share desktop's `[AutoUpdater] CheckAtStartup`. The check:
 
 1. reads the channel's release (`https://api.github.com/repos/ilyalissoboi/goosestation/releases/tags/<tag>`), its
    commit (the release's target), its version (the last word of its title) and its APK;

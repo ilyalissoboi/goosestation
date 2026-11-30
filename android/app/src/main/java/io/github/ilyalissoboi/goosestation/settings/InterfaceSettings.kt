@@ -3,8 +3,6 @@
 
 package io.github.ilyalissoboi.goosestation.settings
 
-import io.github.ilyalissoboi.goosestation.BuildConfig
-
 /** The Interface page's settings, by settings.ini's names, each with the core's Android default. */
 object InterfaceSettings {
     val START_PAUSED = BoolSetting("Main", "StartPaused", false)
@@ -17,9 +15,6 @@ object InterfaceSettings {
     /** Desktop's: a folder shared with desktop keeps one choice. */
     val CHECK_UPDATES_AT_START = BoolSetting("AutoUpdater", "CheckAtStartup", true)
 
-    /** The update channel's tag: `preview` (from master) or `latest` (from dev). By default, the build's own. */
-    val UPDATE_CHANNEL = StringSetting("AutoUpdater", "UpdateTag", BuildConfig.UPDATE_CHANNEL.ifEmpty { "preview" })
-
     val all: List<Setting<*>> =
         listOf(
             START_PAUSED,
@@ -27,6 +22,5 @@ object InterfaceSettings {
             SAVE_STATE_ON_EXIT,
             SAVE_STATE_BACKUPS,
             CHECK_UPDATES_AT_START,
-            UPDATE_CHANNEL,
         )
 }

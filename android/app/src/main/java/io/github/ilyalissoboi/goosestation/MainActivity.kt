@@ -26,7 +26,6 @@ import io.github.ilyalissoboi.goosestation.app.Updates
 import io.github.ilyalissoboi.goosestation.core.NativeLibrary
 import io.github.ilyalissoboi.goosestation.input.ConnectedController
 import io.github.ilyalissoboi.goosestation.input.LeftoverKeys
-import io.github.ilyalissoboi.goosestation.settings.InterfaceSettings
 import io.github.ilyalissoboi.goosestation.settings.SettingValues
 import io.github.ilyalissoboi.goosestation.storage.DocumentPicker
 import io.github.ilyalissoboi.goosestation.storage.FolderPicker
@@ -329,7 +328,7 @@ private fun SettingsPageContent(
                     updates =
                         updates?.let {
                             InterfaceUpdates(it.checkNowState) {
-                                it.checkNow(values[InterfaceSettings.UPDATE_CHANNEL])
+                                it.checkNow(BuildConfig.UPDATE_CHANNEL)
                             }
                         },
                 )

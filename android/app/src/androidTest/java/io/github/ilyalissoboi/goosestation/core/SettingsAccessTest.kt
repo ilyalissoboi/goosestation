@@ -280,7 +280,7 @@ class SettingsAccessTest {
          * Read by the app alone, never by the core, which doesn't write them (desktop's frontend writes its own): the
          * page's defaults are the ones that count.
          */
-        val THE_APPS_OWN = setOf("AutoUpdater/CheckAtStartup", "AutoUpdater/UpdateTag")
+        val THE_APPS_OWN = setOf("AutoUpdater/CheckAtStartup")
 
         /** The keys a new settings.ini doesn't hold at their default: the device-specific ones its adapting deletes, and the card paths it leaves out. */
         val ADAPTED_AWAY =

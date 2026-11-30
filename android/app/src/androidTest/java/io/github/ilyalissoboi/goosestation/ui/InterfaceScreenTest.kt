@@ -94,10 +94,12 @@ class InterfaceScreenTest : ControllerKeys {
     @Test
     fun updateRowsShowWithAModel() {
         showWithUpdates()
-        for (text in listOf("Check for updates at start", "Update channel", "Preview", "Check now", "Version")) {
+        for (text in listOf("Check for updates at start", "Check now", "Version")) {
             assertTrue(text, shown(text))
         }
         assertTrue(shown(breakable("0.1-575-g9c532cd4f")))
+        // One channel, the build's own: nothing to choose.
+        assertFalse(shown("Update channel"))
     }
 
     @Test
@@ -149,23 +151,5 @@ class InterfaceScreenTest : ControllerKeys {
     fun aResultShowsUnderCheckNow() {
         showWithUpdates(CheckNowState.Done(CheckResult.UpToDate))
         assertTrue(shown("GooseStation is up to date."))
-    }
-
-    @Test
-    fun theChannelCyclesPreviewAndRolling() {
-        showWithUpdates()
-        repeat(10) {
-            if (rule
-                    .onAllNodes(
-                        isFocused().and(hasText("Update channel", substring = true)),
-                    ).fetchSemanticsNodes()
-                    .isEmpty()
-            ) {
-                press(Key.DirectionDown)
-            }
-        }
-        rule.onNode(isFocused()).assert(hasText("Update channel", substring = true))
-        press(Key.DirectionRight)
-        assertEquals("latest", changes.last()[InterfaceSettings.UPDATE_CHANNEL])
     }
 }

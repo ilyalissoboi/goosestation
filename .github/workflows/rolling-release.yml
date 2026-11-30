@@ -10,7 +10,6 @@ on:
   push:
     branches:
       - master
-      - dev
     paths-ignore:
       - '**.md'
       - 'appveyor.yml'
@@ -66,16 +65,8 @@ jobs:
       shell: cmd
       run: |
         echo #define SCM_RELEASE_ASSET "goosestation-windows-x64-release.zip" >> src/scmversion/tag.h
-        echo #define SCM_RELEASE_TAGS {"latest", "preview"} >> src/scmversion/tag.h
+        echo #define SCM_RELEASE_TAGS {"preview"} >> src/scmversion/tag.h
         echo #define SCM_RELEASE_TAG "preview" >> src/scmversion/tag.h
-
-    - name: Tag as dev build
-      if: github.ref == 'refs/heads/dev'
-      shell: cmd
-      run: |
-        echo #define SCM_RELEASE_ASSET "goosestation-windows-x64-release.zip" >> src/scmversion/tag.h
-        echo #define SCM_RELEASE_TAGS {"latest", "preview"} >> src/scmversion/tag.h
-        echo #define SCM_RELEASE_TAG "latest" >> src/scmversion/tag.h
 
     - name: Update RC version fields
       shell: cmd
@@ -169,16 +160,8 @@ jobs:
       shell: cmd
       run: |
         echo #define SCM_RELEASE_ASSET "goosestation-windows-arm64-release.zip" >> src/scmversion/tag.h
-        echo #define SCM_RELEASE_TAGS {"latest", "preview"} >> src/scmversion/tag.h
+        echo #define SCM_RELEASE_TAGS {"preview"} >> src/scmversion/tag.h
         echo #define SCM_RELEASE_TAG "preview" >> src/scmversion/tag.h
-
-    - name: Tag as dev build
-      if: github.ref == 'refs/heads/dev'
-      shell: cmd
-      run: |
-        echo #define SCM_RELEASE_ASSET "goosestation-windows-arm64-release.zip" >> src/scmversion/tag.h
-        echo #define SCM_RELEASE_TAGS {"latest", "preview"} >> src/scmversion/tag.h
-        echo #define SCM_RELEASE_TAG "latest" >> src/scmversion/tag.h
 
     - name: Update RC version fields
       shell: cmd
@@ -275,15 +258,8 @@ jobs:
       if: github.ref == 'refs/heads/master'
       run: |
         echo '#define SCM_RELEASE_ASSET "GooseStation-x64.AppImage"' >> src/scmversion/tag.h
-        echo '#define SCM_RELEASE_TAGS {"latest", "preview"}' >> src/scmversion/tag.h
+        echo '#define SCM_RELEASE_TAGS {"preview"}' >> src/scmversion/tag.h
         echo '#define SCM_RELEASE_TAG "preview"' >> src/scmversion/tag.h
-
-    - name: Tag as dev build
-      if: github.ref == 'refs/heads/dev'
-      run: |
-        echo '#define SCM_RELEASE_ASSET "GooseStation-x64.AppImage"' >> src/scmversion/tag.h
-        echo '#define SCM_RELEASE_TAGS {"latest", "preview"}' >> src/scmversion/tag.h
-        echo '#define SCM_RELEASE_TAG "latest"' >> src/scmversion/tag.h
 
 
     - name: Compile build
@@ -402,15 +378,8 @@ jobs:
       if: github.ref == 'refs/heads/master'
       run: |
         echo '#define SCM_RELEASE_ASSET "goosestation-mac-release.zip"' >> src/scmversion/tag.h
-        echo '#define SCM_RELEASE_TAGS {"latest", "preview"}' >> src/scmversion/tag.h
+        echo '#define SCM_RELEASE_TAGS {"preview"}' >> src/scmversion/tag.h
         echo '#define SCM_RELEASE_TAG "preview"' >> src/scmversion/tag.h
-
-    - name: Tag as dev build
-      if: github.ref == 'refs/heads/dev'
-      run: |
-        echo '#define SCM_RELEASE_ASSET "goosestation-mac-release.zip"' >> src/scmversion/tag.h
-        echo '#define SCM_RELEASE_TAGS {"latest", "preview"}' >> src/scmversion/tag.h
-        echo '#define SCM_RELEASE_TAG "latest"' >> src/scmversion/tag.h
 
     - name: Compile and zip .app
       shell: bash
@@ -432,7 +401,7 @@ jobs:
 
 
   # The Android APK, as a release build (R8 on), from every run, so a pull request shows R8 problems too. Unsigned: only
-  # android-sign below, in a release run, can reach the key. Builds on master and dev name their update channel, as the
+  # android-sign below, in a release run, can reach the key. Builds on master name their update channel, preview, as the
   # desktop builds' tag.h does.
   android-build:
     runs-on: ubuntu-24.04
@@ -505,7 +474,6 @@ jobs:
       run: |
         case "${GITHUB_REF}" in
           refs/heads/master) CHANNEL=preview ;;
-          refs/heads/dev) CHANNEL=latest ;;
           *) CHANNEL= ;;
         esac
         echo "Update channel: ${CHANNEL:-none}"
@@ -533,12 +501,12 @@ jobs:
         if-no-files-found: error
 
   # Signs android-build's APK with the release key, in release runs only. The key is in the release environment, which
-  # only master and dev can use (docs/releasing.md); this job builds nothing and runs no project code but the signing
+  # only master can use (docs/releasing.md); this job builds nothing and runs no project code but the signing
   # script, so the key never meets the build. It checks out the scripts and one data file, the version catalog, for the
   # build-tools version (android/scripts/toolchain-versions.py). Without the key it fails, rather than leave the release unsigned.
   android-sign:
     needs: android-build
-    if: github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/dev')
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     environment: release
@@ -616,9 +584,9 @@ jobs:
   create-release:
     needs: [windows-build, windows-arm64-build, linux-build, linux-flatpak-build, macos-build, android-sign]
     runs-on: ubuntu-22.04
-    # Releases are published by hand only (Actions > Create rolling release > Run workflow, on master or dev). Most pushes
-    # in this stage of development are work in progress, and a release for each would bury the ones worth installing.
-    if: github.event_name == 'workflow_dispatch' && (github.ref == 'refs/heads/master' || github.ref == 'refs/heads/dev')
+    # Releases are published by hand only (Actions > Create rolling release > Run workflow, on master). Most pushes in
+    # this stage of development are work in progress, and a release for each would bury the ones worth installing.
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/master'
     permissions:
       contents: write
     steps:
@@ -674,15 +642,14 @@ jobs:
       - name: Display Downloaded Artifacts
         run: find ./artifacts/
 
-      # Each channel is a single release whose tag the updater follows: master publishes "preview", dev "latest". The
-      # release is replaced and its tag moved to this commit, so the history holds one release per channel. The channel
-      # tags are lightweight, so git describe never picks them up as versions.
+      # The channel, Preview, is a single release whose tag, "preview", the updater follows. The release is replaced and
+      # its tag moved to this commit, so the history holds one Preview. The channel tag is lightweight, so git describe
+      # never picks it up as a version.
       #
       # A versioned run also publishes "GooseStation MAJOR.MINOR[.PATCH]" on the version's own annotated tag, from the
       # same files, with docs/releases/<version>.md as its notes (scripts/release/release_notes.py joins its wrapped
       # lines, which GitHub would show as breaks, and leaves out its licence header). It is a full release, marked
-      # Latest, and later runs never replace or delete it; dev's Rolling release isn't marked Latest, so it can't take
-      # that from it. Its builds follow the Preview channel for updates.
+      # Latest, and later runs never replace or delete it. Its builds follow the Preview channel for updates.
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -700,21 +667,11 @@ jobs:
             ./artifacts/android/goosestation-android-arm64.apk
           )
 
-          if [ "${GITHUB_REF}" = "refs/heads/master" ]; then
-            TAG=preview
-            TITLE="Preview ${VERSION}"
-            PRERELEASE=--prerelease
-          else
-            TAG=latest
-            TITLE="Rolling release ${VERSION}"
-            PRERELEASE=--latest=false
-          fi
+          gh release delete preview --yes || true
+          git push origin ":refs/tags/preview" || true
 
-          gh release delete "${TAG}" --yes || true
-          git push origin ":refs/tags/${TAG}" || true
-
-          gh release create "${TAG}" ${PRERELEASE} --target "${GITHUB_SHA}" \
-            --title "${TITLE}" --notes "GooseStation ${VERSION}, built from ${GITHUB_SHA}." "${ASSETS[@]}"
+          gh release create preview --prerelease --target "${GITHUB_SHA}" \
+            --title "Preview ${VERSION}" --notes "GooseStation ${VERSION}, built from ${GITHUB_SHA}." "${ASSETS[@]}"
 
           if [ "${VERSIONED}" = "true" ]; then
             NOTES="${RUNNER_TEMP}/notes.md"

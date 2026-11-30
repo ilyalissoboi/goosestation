@@ -115,9 +115,9 @@ class UpdateSourceTest {
 
     @Test
     fun itAsksForTheTagsRelease() {
-        serve("/repos/x/releases/tags/latest", 404, "")
-        source().check("latest", "f".repeat(40), 1)
-        assertEquals(listOf("/repos/x/releases/tags/latest"), paths.toList())
+        serve("/repos/x/releases/tags/preview", 404, "")
+        source().check("preview", "f".repeat(40), 1)
+        assertEquals(listOf("/repos/x/releases/tags/preview"), paths.toList())
         assertTrue(userAgent.orEmpty(), userAgent.orEmpty().startsWith("GooseStation for Android"))
     }
 

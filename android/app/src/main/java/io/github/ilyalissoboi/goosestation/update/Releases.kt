@@ -10,7 +10,7 @@ import org.json.JSONObject
 const val APK_ASSET = "goosestation-android-arm64.apk"
 
 /**
- * A channel's release ([tag], `preview` or `latest`): its version, as its title ends ("Preview 0.1-512-g1a2b3c4"), and
+ * A channel's release ([tag], `preview`): its version, as its title ends ("Preview 0.1-512-g1a2b3c4"), and
  * the code Android compares ([AppVersion.code]); the [commit] it was built from (the tag's); and its APK.
  */
 data class ChannelRelease(

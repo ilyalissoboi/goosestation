@@ -244,7 +244,7 @@ python3 android/scripts/check-jni-keeps.py android/app/build/outputs/mapping/rel
 The last line checks that R8 kept every class and member the native code finds by name (`JNI_OnLoad` fails at
 launch on one it didn't); the release workflow runs it too. A new JNI lookup needs its keep rule in
 `proguard-rules.pro`. The release workflow also runs `android/scripts/tests/test-sign-apk.sh` on that unsigned APK,
-which checks `sign-apk.sh` with the test key alone. `-Pgoose.updateChannel=preview` (or `latest`) makes a release build that checks for updates,
+which checks `sign-apk.sh` with the test key alone. `-Pgoose.updateChannel=preview` makes a release build that checks for updates,
 and `-Pgoose.updateApi=<url>` points its check at another server, as the test tiers' release part does.
 
 ## The app's look
@@ -1500,9 +1500,9 @@ hands it to Android's installer. The first time, the banner asks the player to a
 (Open settings, then Back). Android may install an update from the app itself without asking; when it asks, its
 question may need touch. Installed, the app closes, and starts again from the launcher.
 
-Settings → Interface has **Check for updates at start** and **Update channel** (Preview, from `master`; Rolling,
-from `dev`: desktop's `[AutoUpdater] CheckAtStartup` and `UpdateTag`, so a shared folder keeps one choice), **Check
-now**, which says what it found, and the version. In a build that can't update, only the version shows.
+Settings → Interface has **Check for updates at start** (desktop's `[AutoUpdater] CheckAtStartup`, so a shared
+folder keeps one choice), **Check now**, which says what it found, and the version. Updates come from the build's
+channel, Preview, built from `master`. In a build that can't update, only the version shows.
 
 ### Known limits
 
@@ -2686,5 +2686,4 @@ adb logcat -v time > thor.log
    - [ ] Update: the progress and Cancel; Cancel offers it again. Update again: Android asks to allow GooseStation to
      install apps the first time (Open settings); allowed and back, the installer runs (by touch if it asks), the app
      closes, and opened again, Settings → Interface → Version shows the new number.
-   - [ ] Settings → Interface → Check now on the same version: "GooseStation is up to date."; on Rolling before
-     `dev` has a release: "This channel has no release yet."
+   - [ ] Settings → Interface → Check now on the same version: "GooseStation is up to date."

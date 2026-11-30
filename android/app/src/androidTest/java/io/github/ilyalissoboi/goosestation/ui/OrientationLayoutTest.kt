@@ -865,7 +865,6 @@ class OrientationLayoutTest : ControllerKeys {
                     "Save state on exit",
                     "Create save state backups",
                     "Check for updates at start",
-                    "Update channel",
                     "Check now",
                 ),
         )

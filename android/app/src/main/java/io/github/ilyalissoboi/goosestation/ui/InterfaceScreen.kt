@@ -25,7 +25,6 @@ import io.github.ilyalissoboi.goosestation.app.CheckNowState
 import io.github.ilyalissoboi.goosestation.settings.InterfaceSettings
 import io.github.ilyalissoboi.goosestation.settings.SettingValues
 import io.github.ilyalissoboi.goosestation.ui.components.ActionButton
-import io.github.ilyalissoboi.goosestation.ui.components.Choice
 import io.github.ilyalissoboi.goosestation.ui.components.LabelValue
 import io.github.ilyalissoboi.goosestation.ui.components.SettingsPage
 import io.github.ilyalissoboi.goosestation.ui.components.SettingsSection
@@ -106,8 +105,8 @@ fun checkNowLine(result: CheckResult): String =
             result.status?.let { "GitHub's answer couldn't be read (HTTP $it)." } ?: "GitHub's answer couldn't be read."
     }
 
-// The Updates section: the check at start, the channel, the version and Check now, its result brought into view as it
-// comes; without [updates] (a build that can't update), only the version, saying so.
+// The Updates section: the check at start, the version and Check now, its result brought into view as it comes;
+// without [updates] (a build that can't update), only the version, saying so.
 @Composable
 private fun UpdateRows(
     values: SettingValues,
@@ -124,16 +123,6 @@ private fun UpdateRows(
             "Check for updates at start",
             InterfaceSettings.CHECK_UPDATES_AT_START,
             "Looks for a newer GooseStation each time the app starts.",
-        )
-        GameChoices(
-            values,
-            onChange,
-            "Update channel",
-            InterfaceSettings.UPDATE_CHANNEL,
-            listOf(
-                Choice("preview", "Preview", note = "Built from master."),
-                Choice("latest", "Rolling", note = "Built from dev."),
-            ),
         )
     }
     LabelValue(

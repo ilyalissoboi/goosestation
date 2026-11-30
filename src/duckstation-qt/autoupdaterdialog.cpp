@@ -34,6 +34,9 @@
 #include <QtWidgets/QProgressDialog>
 #include <QtWidgets/QPushButton>
 
+#include <algorithm>
+#include <iterator>
+
 // Interval at which HTTP requests are polled.
 static constexpr u32 HTTP_POLL_INTERVAL = 10;
 
@@ -204,7 +207,11 @@ std::string AutoUpdaterDialog::getDefaultTag()
 std::string AutoUpdaterDialog::getCurrentUpdateTag() const
 {
 #ifdef AUTO_UPDATER_SUPPORTED
-  return Host::GetBaseStringSettingValue("AutoUpdater", "UpdateTag", THIS_RELEASE_TAG);
+  // A channel that's gone (the Rolling channel's "latest") falls back to the build's own.
+  std::string tag = Host::GetBaseStringSettingValue("AutoUpdater", "UpdateTag", THIS_RELEASE_TAG);
+  if (std::none_of(std::begin(UPDATE_TAGS), std::end(UPDATE_TAGS), [&tag](const char* t) { return tag == t; }))
+    tag = THIS_RELEASE_TAG;
+  return tag;
 #else
   return {};
 #endif

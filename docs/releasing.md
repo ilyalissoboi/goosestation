@@ -192,6 +192,13 @@ CheckAtStartup` and `UpdateTag`. The check:
 To check it after a release: install the previous release's APK, open the app (or Settings → Interface → Check now),
 and update from the library's banner. Version under Settings → Interface should then show the new number.
 
+**Apps before patch versions can't read one.** Builds up to 0.3's commits read a release's version with the
+`MAJOR.MINOR` pattern only, so a channel release titled with a patch version ("Preview 0.3.1") comes out unreadable to
+them, and they offer nothing. Before the first patch release, publish an ordinary Preview from `master` (its version
+is still `0.3-N`, which they read, and its app reads patch versions), and let Android installs take it from the
+updater; then tag and run the versioned release. An install that skipped that Preview needs the patch release's APK
+installed by hand, once: it has the same key and a higher code, so it installs over the old one and keeps its data.
+
 ## Runtime resources
 
 The `runtime-resources` release holds files the app downloads only when it needs them. It is not an

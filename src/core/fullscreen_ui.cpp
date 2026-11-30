@@ -298,15 +298,13 @@ static void DoDesktopMode();
 static void DoToggleFullscreen();
 static void DoCheatsMenu();
 static void DoPatchesMenu();
-static void OpenPatchList();
-static void ChoosePatch(size_t index);
+static void ChoosePatchVariant(size_t index);
 static void RequestPatchChoice(size_t index, s32 choice);
 static void ApplyPatchChoice(size_t index, s32 choice, bool reset_now);
 static void ChoosePatchValue(size_t index);
 static void SavePatchSwitches(bool reset_now);
 static void DrawPatchesSettingsPage();
 static void BackToPatches();
-static void LeavePatchDialog();
 static bool RefuseUnusablePatch(size_t index, s32 choice);
 static void DoToggleAnalogMode();
 
@@ -788,8 +786,8 @@ bool FullscreenUI::AreAnyDialogsOpen()
   return (s_save_state_selector_open || s_about_window_open ||
           s_input_binding_type != InputBindingInfo::Type::Unknown || s_shader_browser.section || s_shader_packs.open ||
           s_postprocessing_favourites.open ||
-          ImGuiFullscreen::IsChoiceDialogOpen() ||
-          ImGuiFullscreen::IsFileSelectorOpen());
+          ImGuiFullscreen::IsChoiceDialogOpen() || ImGuiFullscreen::IsMessageBoxDialogOpen() ||
+          ImGuiFullscreen::IsInputDialogOpen() || ImGuiFullscreen::IsFileSelectorOpen());
 }
 
 void FullscreenUI::CheckForConfigChanges(const Settings& old_settings)
@@ -1474,17 +1472,17 @@ void FullscreenUI::DoCheatsMenu()
   OpenChoiceDialog(FSUI_ICONSTR(ICON_FA_FROWN, "Cheat List"), true, std::move(options), std::move(callback));
 }
 
-// A patch's state as a row shows it: off, on, or its choice, and what waits for the next start.
-static std::string PatchStateText(const Patches::Patch& patch, bool running)
+// What a patch's row adds while the running game still has its old state: it changes at the next start.
+static std::string PatchPendingText(const Patches::Patch& patch, bool running)
 {
-  const auto name = [&patch](s32 choice) -> std::string {
-    if (choice < 0)
-      return FSUI_STR("Off");
-    return (patch.choices.size() == 1) ? FSUI_STR("On") : patch.choices[static_cast<size_t>(choice)].code.description;
-  };
-  if (running && patch.running != patch.saved)
-    return fmt::format(FSUI_FSTR("{} (until the next start: {})"), name(patch.saved), name(patch.running));
-  return name(patch.saved);
+  if (!running || patch.running == patch.saved)
+    return {};
+  if (patch.running < 0)
+    return FSUI_STR("Off until the next start");
+  if (patch.choices.size() == 1)
+    return FSUI_STR("On until the next start");
+  return fmt::format(FSUI_FSTR("{} until the next start"),
+                     patch.choices[static_cast<size_t>(patch.running)].code.description);
 }
 
 // The code a patch's value rows set: its saved choice's, or its first's while it's off.
@@ -1495,9 +1493,6 @@ static const CheatCode& PatchValueCode(const Patches::Patch& patch)
 
 void FullscreenUI::DoPatchesMenu()
 {
-  s_patch_serial = System::GetGameSerial();
-  s_patch_list_from_settings = false;
-  s_patch_list_running = true;
   const Patches::PatchList* live = System::GetPatchList();
   if (!live || live->Count() == 0)
   {
@@ -1507,71 +1502,21 @@ void FullscreenUI::DoPatchesMenu()
     return;
   }
 
-  s_patch_list = std::make_unique<Patches::PatchList>(*live);
-  OpenPatchList();
+  // The game's Patches page, as Game Properties shows it: its toggles, and Back returns to the pause menu.
+  s_patch_list.reset();
+  SwitchToGameSettings();
+  s_settings_page = SettingsPage::Patches;
 }
 
-void FullscreenUI::OpenPatchList()
-{
-  // Rows: each patch, then a row for its value if its code has values.
-  static std::vector<std::pair<size_t, bool>> s_rows;
-  s_rows.clear();
-  ImGuiFullscreen::ChoiceDialogOptions options;
-  for (size_t i = 0; i < s_patch_list->Count(); i++)
-  {
-    const Patches::Patch& patch = s_patch_list->Get(i);
-    const bool usable = std::any_of(patch.choices.begin(), patch.choices.end(),
-                                    [&patch](const Patches::Choice& c) { return c.code.CanEnable() && !c.code.IsManuallyActivated(); });
-    options.emplace_back(fmt::format("{}: {}", patch.title,
-                                     usable ? PatchStateText(patch, s_patch_list_running) : FSUI_STR("can't be switched on")),
-                         patch.saved >= 0);
-    s_rows.emplace_back(i, false);
-    const CheatCode& code = PatchValueCode(patch);
-    if (code.HasOptions() && code.CanEnable())
-    {
-      options.emplace_back(fmt::format(FSUI_FSTR("{} value: {}"), patch.title, code.option_value), false);
-      s_rows.emplace_back(i, true);
-    }
-  }
-
-  OpenChoiceDialog(FSUI_ICONSTR(ICON_FA_TV, "Patches"), true, std::move(options),
-                   [](s32 row, const std::string&, bool) {
-                     if (row < 0 || static_cast<size_t>(row) >= s_rows.size())
-                     {
-                       if (!s_patch_list_from_settings)
-                       {
-                         s_patch_list.reset();
-                         ReturnToPreviousWindow();
-                       }
-                       return;
-                     }
-
-                     const auto [index, value] = s_rows[static_cast<size_t>(row)];
-                     if (value)
-                       ChoosePatchValue(index);
-                     else
-                       ChoosePatch(index);
-                   });
-}
-
-void FullscreenUI::ChoosePatch(size_t index)
+void FullscreenUI::ChoosePatchVariant(size_t index)
 {
   const Patches::Patch& patch = s_patch_list->Get(index);
-  if (patch.choices.size() == 1)
-  {
-    RequestPatchChoice(index, (patch.saved == 0) ? -1 : 0);
-    return;
-  }
-
   ImGuiFullscreen::ChoiceDialogOptions options;
-  options.emplace_back(FSUI_STR("Off"), patch.saved < 0);
   for (size_t c = 0; c < patch.choices.size(); c++)
     options.emplace_back(patch.choices[c].code.description, patch.saved == static_cast<s32>(c));
   OpenChoiceDialog(patch.title, false, std::move(options), [index](s32 row, const std::string&, bool) {
-    if (row < 0)
-      LeavePatchDialog();
-    else
-      RequestPatchChoice(index, row - 1);
+    if (row >= 0)
+      RequestPatchChoice(index, row);
   });
 }
 
@@ -1628,10 +1573,7 @@ void FullscreenUI::ChoosePatchValue(size_t index)
       options.emplace_back(option.name, option.value == code.option_value);
     OpenChoiceDialog(patch.title, false, std::move(options), [index, choice](s32 row, const std::string&, bool) {
       if (row < 0)
-      {
-        LeavePatchDialog();
         return;
-      }
       const CheatCode& code = PatchValueCode(s_patch_list->Get(index));
       if (static_cast<size_t>(row) < code.options.size() &&
           s_patch_list->SetValue(index, choice, code.options[static_cast<size_t>(row)].value, nullptr))
@@ -1643,9 +1585,6 @@ void FullscreenUI::ChoosePatchValue(size_t index)
     return;
   }
 
-  // Typed over the pause menu, which a cancel leaves showing.
-  CloseChoiceDialog();
-  LeavePatchDialog();
   OpenInputStringDialog(
     patch.title,
     fmt::format(FSUI_FSTR("A value from {} to {}:"), code.option_range->first, code.option_range->second),
@@ -1660,13 +1599,6 @@ void FullscreenUI::ChoosePatchValue(size_t index)
       BackToPatches();
     },
     fmt::format("{}", code.option_value));
-}
-
-void FullscreenUI::LeavePatchDialog()
-{
-  // Back from a dialog (it closes itself): the pause menu shows again, or the settings page stays.
-  if (!s_patch_list_from_settings)
-    ReturnToPreviousWindow();
 }
 
 bool FullscreenUI::RefuseUnusablePatch(size_t index, s32 choice)
@@ -1685,11 +1617,8 @@ bool FullscreenUI::RefuseUnusablePatch(size_t index, s32 choice)
 
 void FullscreenUI::BackToPatches()
 {
-  // The settings page draws its own rows; the pause menu's list opens again.
-  if (s_patch_list_from_settings)
-    CloseChoiceDialog();
-  else
-    OpenPatchList();
+  // The Patches page draws its own rows: only a dialog over it closes.
+  CloseChoiceDialog();
 }
 
 void FullscreenUI::SavePatchSwitches(bool reset_now)
@@ -1756,20 +1685,34 @@ void FullscreenUI::DrawPatchesSettingsPage()
     {
       const Patches::Patch& patch = s_patch_list->Get(i);
       const Patches::Choice& shown = patch.choices[static_cast<size_t>(std::max<s32>(patch.saved, 0))];
-      std::string summary = PatchStateText(patch, s_patch_list_running);
-      if (shown.needs.overclock_percent != 0)
-        summary += fmt::format(FSUI_FSTR(" · runs with a {}% CPU overclock"), shown.needs.overclock_percent);
-      else if (shown.needs.may_need_overclock)
-        summary += FSUI_STR(" · may need a CPU overclock");
-
-      ImGui::PushID(static_cast<int>(i));
       const bool usable = std::any_of(patch.choices.begin(), patch.choices.end(), [](const Patches::Choice& c) {
         return c.code.CanEnable() && !c.code.IsManuallyActivated();
       });
+
+      std::string summary = PatchPendingText(patch, s_patch_list_running);
+      const auto add = [&summary](std::string_view part) {
+        if (!summary.empty())
+          summary += " · ";
+        summary += part;
+      };
+      if (shown.needs.overclock_percent != 0)
+        add(fmt::format(FSUI_FSTR("Runs with a {}% CPU overclock"), shown.needs.overclock_percent));
+      else if (shown.needs.may_need_overclock)
+        add(FSUI_STR("May need a CPU overclock"));
       if (!usable && !shown.code.notes.empty())
         summary = shown.code.notes.front();
-      if (MenuButton(fmt::format("{} {}", ICON_FA_TV, patch.title).c_str(), summary.c_str(), usable))
-        ChoosePatch(i);
+
+      ImGui::PushID(static_cast<int>(i));
+      // A toggle like every other setting; switching on takes the shown variant (the first, while it's off).
+      bool on = (patch.saved >= 0);
+      if (ToggleButton(fmt::format("{} {}", ICON_FA_TV, patch.title).c_str(), summary.c_str(), &on, usable))
+        RequestPatchChoice(i, on ? std::max<s32>(patch.saved, 0) : -1);
+      if (patch.choices.size() > 1 &&
+          MenuButton(fmt::format("{} {}", ICON_FA_LIST, FSUI_STR("Variant")).c_str(), shown.code.description.c_str(),
+                     usable))
+      {
+        ChoosePatchVariant(i);
+      }
       const CheatCode& code = PatchValueCode(patch);
       if (code.HasOptions() && code.CanEnable() &&
           MenuButton(fmt::format("{} {}", ICON_FA_SLIDERS_H, FSUI_STR("Value")).c_str(),
@@ -7522,7 +7465,7 @@ void FullscreenUI::DrawPauseMenu()
                             ImVec2(10.0f, 10.0f), ImGuiWindowFlags_NoBackground))
   {
     static constexpr u32 submenu_item_count[] = {
-      12, // None
+      13, // None
       4,  // Exit
       3,  // Achievements
     };

@@ -26,6 +26,7 @@
 #include "imgui_internal.h"
 #include "imgui_stdlib.h"
 
+#include <algorithm>
 #include <array>
 #include <cmath>
 #include <condition_variable>
@@ -34,11 +35,13 @@
 #include <thread>
 #include <utility>
 #include <variant>
+#include <vector>
 
 Log_SetChannel(ImGuiFullscreen);
 
 namespace ImGuiFullscreen {
-using MessageDialogCallbackVariant = std::variant<InfoMessageDialogCallback, ConfirmMessageDialogCallback>;
+using MessageDialogCallbackVariant =
+  std::variant<InfoMessageDialogCallback, ConfirmMessageDialogCallback, MessageDialogCallback>;
 
 static constexpr float MENU_BACKGROUND_ANIMATION_TIME = 0.5f;
 
@@ -89,6 +92,8 @@ ImVec4 UISecondaryStrongColor;
 ImVec4 UISecondaryTextColor;
 
 static u32 s_menu_button_index = 0;
+// The buttons BeginMenuButtons() was told to make room for, when it aligned them: more drawn overflows the window.
+static u32 s_menu_button_room = 0;
 static u32 s_close_button_state = 0;
 static FocusResetType s_focus_reset_queued = FocusResetType::None;
 static bool s_light_theme = false;
@@ -891,6 +896,7 @@ void ImGuiFullscreen::BeginMenuButtons(u32 num_items, float y_align, float x_pad
                                        float item_height)
 {
   s_menu_button_index = 0;
+  s_menu_button_room = (y_align != 0.0f) ? num_items : 0;
 
   ImGui::PushStyleVar(ImGuiStyleVar_FramePadding, LayoutScale(x_padding, y_padding));
   ImGui::PushStyleVar(ImGuiStyleVar_FrameRounding, 0.0f);
@@ -911,6 +917,20 @@ void ImGuiFullscreen::BeginMenuButtons(u32 num_items, float y_align, float x_pad
 
 void ImGuiFullscreen::EndMenuButtons()
 {
+  // A menu laid out for fewer buttons than it draws gets a scroll bar it doesn't need: say so, once per window.
+  if (s_menu_button_room != 0 && s_menu_button_index > s_menu_button_room)
+  {
+    static std::vector<ImGuiID> s_warned;
+    const ImGuiID id = ImGui::GetCurrentWindow()->ID;
+    if (std::find(s_warned.begin(), s_warned.end(), id) == s_warned.end())
+    {
+      s_warned.push_back(id);
+      WARNING_LOG("Menu '{}' draws {} buttons but was laid out for {}.", ImGui::GetCurrentWindow()->Name,
+                  s_menu_button_index, s_menu_button_room);
+    }
+  }
+  s_menu_button_room = 0;
+
   ImGui::PopStyleVar(4);
 }
 
@@ -2481,8 +2501,13 @@ void ImGuiFullscreen::DrawChoiceDialog()
 
   if (choice >= 0)
   {
-    const auto& option = s_choice_dialog_options[choice];
-    s_choice_dialog_callback(choice, option.first, option.second);
+    // Run from copies: the callback may close this dialog or open another, which replaces both.
+    ChoiceDialogCallback callback = std::move(s_choice_dialog_callback);
+    const std::string title = s_choice_dialog_options[choice].first;
+    const bool checked = s_choice_dialog_options[choice].second;
+    callback(choice, title, checked);
+    if (s_choice_dialog_open && !s_choice_dialog_callback)
+      s_choice_dialog_callback = std::move(callback);
   }
   else if (!is_open)
   {
@@ -2763,6 +2788,13 @@ void ImGuiFullscreen::DrawMessageDialog()
       const ConfirmMessageDialogCallback& func = std::get<ConfirmMessageDialogCallback>(cb);
       if (func)
         func(result.value_or(1) == 0);
+    }
+    else if (std::holds_alternative<MessageDialogCallback>(cb))
+    {
+      // -1 when closed without a button.
+      const MessageDialogCallback& func = std::get<MessageDialogCallback>(cb);
+      if (func)
+        func(result.value_or(-1));
     }
   }
   else

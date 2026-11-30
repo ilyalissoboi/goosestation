@@ -92,9 +92,9 @@ It fails, even if it builds, if:
 
 ## Constraints
 
-- Plan 3's global constraints still hold (`docs/superpowers/plans/2026-10-27-android-stage1-plan3-settings-controls.md`):
-  clean room, SPDX headers, desktop's settings keys, no window-based dialogs, D-pad first, no I/O on the main thread,
-  the JNI rules, core changes behind `__ANDROID__` or in Android-only files, desktop green.
+- Plan 3's global constraints still hold (`docs/superpowers/plans/2026-10-27-android-stage1-plan3-settings-controls.md`,
+  now in git history): clean room, SPDX headers, desktop's settings keys, no window-based dialogs, D-pad first, no I/O
+  on the main thread, the JNI rules, core changes behind `__ANDROID__` or in Android-only files, desktop green.
 - Plan 3's 30 rulings stay in force unless this design says otherwise (the ledger is `plan3-sdd-ledger.md` in the
   shared notes).
 - The user's process: the plan in `docs/superpowers/plans/`, every commit message reviewed in chat first, push as

@@ -1,7 +1,7 @@
 # One save list for the Saves page and the slot panel
 
-Batch C, part 2, of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, findings
-3.2 and 4.1).
+Batch C, part 2, of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, now in git
+history, findings 3.2 and 4.1).
 
 ## Why
 

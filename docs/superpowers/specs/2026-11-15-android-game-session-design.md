@@ -1,7 +1,7 @@
 # GameSession: a game's start, pause, menu and stop, out of AppController
 
-Batch K of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, finding 3.1). It is
-the second step of `AppController`'s split, after `DataSync` (#89).
+Batch K of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, now in git history,
+finding 3.1). It is the second step of `AppController`'s split, after `DataSync` (#89).
 
 ## Why
 

@@ -1,7 +1,7 @@
 # One page model for the global and the game's settings pages
 
-Batch C, part 3, of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, finding
-3.4).
+Batch C, part 3, of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, now in git
+history, finding 3.4).
 
 ## Why
 

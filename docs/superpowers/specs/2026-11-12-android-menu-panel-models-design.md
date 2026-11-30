@@ -1,7 +1,7 @@
 # The in-game menu's codes and achievements panels as models of their own
 
-Batch C, part 5, of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, the rest
-of finding 3.2). The save lists, the first half of 3.2, became `SaveListModel` in PR #90.
+Batch C, part 5, of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, now in git
+history, the rest of finding 3.2). The save lists, the first half of 3.2, became `SaveListModel` in PR #90.
 
 ## Why
 

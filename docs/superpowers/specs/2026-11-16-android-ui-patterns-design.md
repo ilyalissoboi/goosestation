@@ -1,8 +1,8 @@
 # The last of 4.2: focus set-up, one-message notices, the page header and the screens' padding
 
-The last open items of the Android code review (`docs/reviews/2026-11-10-android-code-review.md`, finding 4.2,
-"Cross-screen UI patterns"). The rest of 4.2 landed in #87: `Question`, `backKeys`, `tabKeys`, and `ResumePrompt` on
-`OverlayPanel`.
+The last open items of the Android code review (`docs/reviews/2026-11-10-android-code-review.md`, now in git history,
+finding 4.2, "Cross-screen UI patterns"). The rest of 4.2 landed in #87: `Question`, `backKeys`, `tabKeys`, and
+`ResumePrompt` on `OverlayPanel`.
 
 ## Why
 

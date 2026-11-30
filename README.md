@@ -2,18 +2,22 @@
   <img src="data/resources/images/goosestation.png" width="200" alt="GooseStation logo: a white low-poly goose with orange beak and feet" />
 </p>
 
-# GooseStation - PlayStation 1, aka. PSX Emulator
-[Features](#features) | [Downloading and running](#downloading-and-running) | [Building](#building) | [Licence and credits](#licence-and-credits)
+# GooseStation
 
-GooseStation is a simulator/emulator of the Sony PlayStation(TM) console, focusing on playability, speed, and long-term maintainability. The goal is to be as accurate as possible while maintaining performance suitable for low-end devices. "Hack" options are discouraged, the default configuration should support all playable games with only some of the enhancements having compatibility issues.
+[Features](#features) | [Downloading and running](#downloading-and-running) | [Contributing](#contributing) | [Licence and credits](#licence-and-credits)
+
+GooseStation is an emulator of the Sony PlayStation(TM) console for Windows, Linux, macOS and Android, made to play as
+well on handhelds and TVs as on a desk: accurate by default, fast on modest hardware, and playable with a controller
+alone, through Big Picture on desktop and the Android app.
 
 GooseStation is a fork of [DuckStation](https://codeberg.org/vimuser/duckstation), taken from its last commit published under the GPLv3 (`a5bf1ba5cee7`, 2024-09-01). It adds **memory card sync**: memory cards are synchronised save by save between your devices through S3-compatible storage, using [emusync](https://github.com/ilyalissoboi/emusync). GooseStation is not affiliated with DuckStation or its developers; please do not report GooseStation issues to them.
 
-A PS1 or PS2 "BIOS" ROM image is required to to start the emulator and to play games. You can use an image from any hardware version or region, although mismatching game regions and BIOS regions may have compatibility issues. A ROM image is not provided with the emulator for legal reasons, you should dump this from your own console using Caetla or other means.
+A PS1 or PS2 "BIOS" ROM image is required to start the emulator and to play games. You can use an image from any hardware version or region, although mismatching game regions and BIOS regions may have compatibility issues. A ROM image is not provided with the emulator for legal reasons, you should dump this from your own console using Caetla or other means.
 
 ## Features
 
-GooseStation has a full desktop frontend built with Qt, and a fullscreen/TV UI ("Big Picture") based on Dear ImGui.
+GooseStation has a full desktop frontend built with Qt, a fullscreen/TV UI ("Big Picture") based on Dear ImGui, and
+its own Android app, written for controllers first with touch controls for phones and tablets.
 
  - Memory card sync between devices with emusync (Settings -> Memory Cards).
  - CPU Recompiler/JIT (x86-64, armv7/AArch32, AArch64, RISC-V/RV64).
@@ -29,7 +33,7 @@ GooseStation has a full desktop frontend built with Qt, and a fullscreen/TV UI (
  - Post processing shader chains (GLSL, Reshade FX and RetroArch slang presets through librashader), with a shader browser and in-app downloads of the libretro, Retro Crisis, satpixie and lola-retro slang packs.
  - "Fast boot" for skipping BIOS splash/intro.
  - Save state support, with runahead and rewind.
- - Windows, Linux, macOS support.
+ - Windows, Linux, macOS and Android (arm64, Android 10 or later).
  - Supports reading directly from CD, bin/cue images, raw bin/img files, MAME CHD, single-track ECM, MDS/MDF, and unencrypted PBP formats.
  - Preloading of disc images to RAM to avoid disk sleeping hitches.
  - Automatic loading/applying of PPF patches.
@@ -53,10 +57,11 @@ GooseStation has a full desktop frontend built with Qt, and a fullscreen/TV UI (
  - Windows 10 (1809) or later, macOS 14.4 or later, or a Linux distribution as recent as Ubuntu 22.04 (the oldest each supports with Qt 6.12).
  - A CPU faster than a potato. But it needs to be x86_64 (SSE4.1), AArch32/armv7, AArch64/ARMv8, or RISC-V/RV64.
  - For the hardware renderers, a GPU capable of OpenGL 3.1/OpenGL ES 3.1/Direct3D 11 Feature Level 10.0 (or Vulkan 1.0) and above. So, basically anything made in the last 10 years or so.
- - SDL, XInput or DInput compatible game controller (e.g. XB360/XBOne/XBSeries). DualShock 3 users on Windows will need to install the official DualShock 3 drivers included as part of PlayStation Now.
+ - An SDL, XInput or DInput compatible game controller (e.g. Xbox or PlayStation pads). DualShock 3 pads need a driver on Windows.
+ - Android: a 64-bit ARM device with Android 10 or later.
 
 ## Downloading and running
-GooseStation is in early development. Its versions are published as [releases](https://github.com/ilyalissoboi/goosestation/releases/latest), such as GooseStation 0.2. Between them, newer builds go to the [preview release](https://github.com/ilyalissoboi/goosestation/releases/tag/preview), which is replaced by hand from time to time; its title gives the version, such as `0.2-49`. Or [build it yourself](#building).
+GooseStation is in early development. Its versions are published as [releases](https://github.com/ilyalissoboi/goosestation/releases/latest), such as GooseStation 0.3.1. Between them, newer builds go to the [preview release](https://github.com/ilyalissoboi/goosestation/releases/tag/preview), which is replaced by hand from time to time; its title gives the version, such as `0.3.1-12`. Or [build it yourself](docs/building.md).
 
 | Platform | Download |
 |---|---|
@@ -82,77 +87,22 @@ CHD images with built-in subchannel information are also supported.
 
 ## RetroAchievements without a connection
 
-As on Android, nothing earned is lost for want of a connection, on desktop too (Qt and Big Picture alike):
+Nothing earned is lost for want of a connection, on desktop (Qt and Big Picture) and Android alike. Every unlock and
+leaderboard entry is written to `achievements/queue.json` in the user directory before it's sent, and sent later if it
+can't go now (the queue never holds the login token). Without a connection you stay signed in and GooseStation tries again
+every two minutes and at each game start. A game started online once can start offline too, in casual mode, from the
+achievement set saved then. The settings, Big Picture's pause menu and the achievements screen say what's waiting to
+be sent.
 
-- Every unlock and leaderboard entry is written to `achievements/queue.json` in the user directory before it's sent,
-  and taken out once RetroAchievements has it, already had it, or refused it ("Couldn't send 'Ace Pilot':
-  RetroAchievements refused it"). One left over when GooseStation closed is sent at the next sign-in, dated with its
-  age (the server backdates by up to two weeks), and only while its own account is signed in. No file holds the login
-  token.
-- Without a connection, the token stays: the account is "Not connected. RetroAchievements is checked again shortly.",
-  with no login dialog, and GooseStation tries again every two minutes and at each game start. Only RetroAchievements
-  refusing the token asks for a new login, which keeps what's waiting ("2 unlocks are kept and sent once you sign in
-  again").
-- A game started online once can start offline, from the set saved then (in `achievements/` too): it says "Offline:
-  achievements are saved and sent later (casual mode)", runs in casual even with Hardcore on, until it stops, and its
-  unlocks say "Sent when you're online". The Achievements settings then say "Offline: signed in as goose until this
-  game stops", with Logout and Login off; leaderboards are "Not available offline".
-- The settings say what's waiting ("2 unlocks waiting to be sent", or "… for goose are kept until goose signs in
-  again" for another account), as do Big Picture's pause menu and achievements screen (" · 2 to send"). Once sent:
-  "3 unlocks sent to RetroAchievements", in the on-screen messages and Qt's status bar. Unlocks a game started online
-  gets through itself after a dropped connection are covered by the "Achievements Reconnected" message instead.
+## Contributing
 
-## Building
+Contributions are welcome. Start with [CONTRIBUTING.md](CONTRIBUTING.md): the clean-room rule (nothing from
+DuckStation after the fork), licence headers, tests and how pull requests are written. Then:
 
-### Windows
-Requirements:
- - Visual Studio 2026 or 2022, with the "Desktop development with C++" workload
- - CMake, Ninja, 7-Zip and Git for Windows (for `patch.exe`)
-
-1. Clone the repository: `git clone https://github.com/ilyalissoboi/goosestation.git`.
-2. Build the dependencies (this takes a while): run `scripts\deps\build-dependencies-windows-x64.bat`. They are installed into `dep\msvc\deps-x64`.
-3. Open the Visual Studio solution `duckstation.sln` in the root, or build from a developer command prompt: `msbuild duckstation.sln /m /p:Configuration=Release /p:Platform=x64`.
-4. Binaries are located in `bin\x64`.
-5. Run `goosestation-qt-x64-Release-MSVC.exe` (the name follows the configuration you built).
-
-### Linux
-
-#### Required Dependencies
-
-Ubuntu/Debian package names:
-```
-build-essential clang cmake curl extra-cmake-modules git libasound2-dev libcurl4-openssl-dev libdbus-1-dev libdecor-0-dev libegl-dev libevdev-dev libfontconfig-dev libfreetype-dev libgtk-3-dev libgudev-1.0-dev libharfbuzz-dev libinput-dev libopengl-dev libpipewire-0.3-dev libpulse-dev libssl-dev libudev-dev libwayland-dev libx11-dev libx11-xcb-dev libxcb1-dev libxcb-composite0-dev libxcb-cursor-dev libxcb-damage0-dev libxcb-glx0-dev libxcb-icccm4-dev libxcb-image0-dev libxcb-keysyms1-dev libxcb-present-dev libxcb-randr0-dev libxcb-render0-dev libxcb-render-util0-dev libxcb-shape0-dev libxcb-shm0-dev libxcb-sync-dev libxcb-util-dev libxcb-xfixes0-dev libxcb-xinput-dev libxcb-xkb-dev libxext-dev libxkbcommon-x11-dev libxrandr-dev lld llvm nasm ninja-build pkg-config zlib1g-dev
-```
-
-Fedora package names:
-```
-alsa-lib-devel brotli-devel clang cmake dbus-devel egl-wayland-devel extra-cmake-modules fontconfig-devel gcc-c++ gtk3-devel libavcodec-free-devel libavformat-free-devel libavutil-free-devel libcurl-devel libdecor-devel libevdev-devel libICE-devel libinput-devel libSM-devel libswresample-free-devel libswscale-free-devel libX11-devel libXau-devel libxcb-devel libXcomposite-devel libXcursor-devel libXext-devel libXfixes-devel libXft-devel libXi-devel libxkbcommon-devel libxkbcommon-x11-devel libXpresent-devel libXrandr-devel libXrender-devel lld llvm make mesa-libEGL-devel mesa-libGL-devel nasm ninja-build openssl-devel patch pcre2-devel perl-Digest-SHA pipewire-devel pulseaudio-libs-devel systemd-devel wayland-devel xcb-util-cursor-devel xcb-util-devel xcb-util-errors-devel xcb-util-image-devel xcb-util-keysyms-devel xcb-util-renderutil-devel xcb-util-wm-devel xcb-util-xrm-devel zlib-devel
-```
-
-#### Building
-
-1. Clone the repository: `git clone https://github.com/ilyalissoboi/goosestation.git`, `cd goosestation`.
-2. Build dependencies. You can save these outside of the tree if you like. This will take a while. `scripts/deps/build-dependencies-linux.sh deps`.
-3. Run CMake to configure the build system. Assuming a build subdirectory of `build-release`, run `cmake -B build-release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_EXE_LINKER_FLAGS_INIT="-fuse-ld=lld" -DCMAKE_MODULE_LINKER_FLAGS_INIT="-fuse-ld=lld" -DCMAKE_SHARED_LINKER_FLAGS_INIT="-fuse-ld=lld" -DCMAKE_PREFIX_PATH="$PWD/deps" -G Ninja`. If you want a release (optimized) build, include `-DCMAKE_BUILD_TYPE=Release -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON`.
-4. Compile the source code. For the example above, run `ninja -C build-release`
-5. Run the binary, located in the build directory under `./build-release/bin/goosestation-qt`.
-
-### macOS
-
-Requirements:
- - CMake
- - Xcode 16 or later (Qt 6.12 needs the macOS 15 SDK)
-
-1. Clone the repository: `git clone https://github.com/ilyalissoboi/goosestation.git`.
-2. Build the dependencies. This will take a while. `scripts/deps/build-dependencies-mac.sh deps`.
-3. Run CMake to configure the build system: `cmake -Bbuild-release -DCMAKE_BUILD_TYPE=Release -DCMAKE_INTERPROCEDURAL_OPTIMIZATION=ON -DCMAKE_PREFIX_PATH="$PWD/deps"`.
-4. Compile the source code: `cmake --build build-release --parallel`.
-5. Run the binary, located in the build directory under `bin/GooseStation.app`.
-
-## Design
-
-GooseStation's look (colours, type, icons, components) and how to build new UI that fits it are in
-[docs/design-system.md](docs/design-system.md), with its tokens and SVGs in [docs/design-system](docs/design-system).
+- [docs/building.md](docs/building.md): building and testing on Windows, Linux and macOS.
+- [docs/android.md](docs/android.md): building and testing the Android app.
+- [docs/README.md](docs/README.md): every other guide, from the design system to the release process.
+- [AGENTS.md](AGENTS.md): the guide for AI coding agents.
 
 ## User Directories
 The "User Directory" is where you should place your BIOS images, where settings are saved to, and memory cards/save states are saved by default.
@@ -171,7 +121,7 @@ If you wish to use a "portable" build, where the user directory is the same as w
 in the same directory as the GooseStation executable.
 
 ## Bindings for Qt frontend
-Your keyboard or game controller can be used to simulate a variety of PlayStation controllers. Controller input is supported through DInput, XInput, and SDL backends and can be changed through `Settings -> General Settings`.
+Your keyboard or game controller can be used to simulate a variety of PlayStation controllers. Controller input is supported through DInput, XInput, and SDL backends, chosen in `Settings -> Controllers -> Global Settings`.
 
 To bind your input device, go to `Settings -> Controllers`. Each of the buttons/axes for the simulated controller will be listed, alongside the corresponding key/button on your device that it is currently bound to. To rebind, click the box next to the button/axis name, and press the key or button on your input device that you wish to bind to. When binding rumble, simply press any button on the controller you wish to send rumble to.
 
@@ -197,7 +147,7 @@ Controller 1:
 Hotkeys:
  - **Escape:** Open Pause Menu
  - **F11:** Toggle Fullscreen
- - **Tab:** Temporarily Disable Speed Limiter
+ - **Tab:** Fast Forward (while held)
  - **Space:** Pause/Resume Emulation
 
 ## Licence and credits

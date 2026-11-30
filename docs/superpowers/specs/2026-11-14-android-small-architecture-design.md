@@ -1,7 +1,8 @@
 # Small architecture items: the status line's owners, the activity's pause calls, the library's focus
 
-Batch J of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, section 3.5): the
-three items there that are small and stand alone, and the review's own status section, which is out of date.
+Batch J of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, now in git history,
+section 3.5): the three items there that are small and stand alone, and the review's own status section, which is out of
+date.
 
 ## Scope
 

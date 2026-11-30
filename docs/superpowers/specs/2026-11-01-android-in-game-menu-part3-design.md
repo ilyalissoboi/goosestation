@@ -73,7 +73,7 @@ game ends it), so signing in, signing out and every switch on this page take eff
 is no hardcore switch in the in-game menu *(writer's call, following the player's choice of no in-game question)*.
 
 **Achievement settings belong to the install, like the token** *(writer's call)*. When a `settings.ini` from another
-install is adapted (docs/android.md, "Changing settings"), `Cheevos/Enabled` is set off and `Cheevos/Username` and
+install is adapted (docs/android-app.md, "Changing settings"), `Cheevos/Enabled` is set off and `Cheevos/Username` and
 `LoginTimestamp` are removed, since that install's token isn't here. The other `Cheevos` keys (hardcore, messages,
 sounds, indicators and the ones the page doesn't show) are kept.
 

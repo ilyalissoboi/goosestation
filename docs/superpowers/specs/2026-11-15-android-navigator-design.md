@@ -1,7 +1,8 @@
 # Navigator: the app's screens and how the player moves between them, out of AppController
 
-Batch M of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, finding 3.1). It is
-the fourth step of `AppController`'s split, after `DataSync` (#89), `GameSession` (#113) and `FolderSettings` (#114).
+Batch M of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, now in git history,
+finding 3.1). It is the fourth step of `AppController`'s split, after `DataSync` (#89), `GameSession` (#113) and
+`FolderSettings` (#114).
 
 ## Why
 

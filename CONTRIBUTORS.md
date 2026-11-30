@@ -1,6 +1,8 @@
-# DuckStation Contributors List
+# Contributors
 
-The following people have contributed to the project in some way, and are credited here.
+GooseStation is built on DuckStation. The people below contributed to DuckStation up to the fork (`a5bf1ba5cee7`,
+2024-09-01), and their work is still in this code; the list is kept as DuckStation had it. GooseStation's own
+contributors are in the git history (`git shortlog -sn a5bf1ba5cee7..`).
 
 ## Code Contributions
 

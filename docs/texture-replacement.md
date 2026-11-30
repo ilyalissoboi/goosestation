@@ -176,8 +176,9 @@ outside the repository.
   an 8-bit page starting 64 words from the edge) (run (d)).
 - `P<min>-<max>` is the palette range: the full range (`P0-15`, `P0-255`) with ReducePaletteRange off (run (b)); the
   used range otherwise, e.g. `P0-11`, `P1-5`, `P1-255` (run (a)).
-- Legacy names: `vram-write-<32 hex digits>` (the high 64 bits of the hash first). GooseStation wrote one in eight of
-  these names short before stage 1 (a formatting bug); they are now always 32 digits.
+- Legacy names: `vram-write-<32 hex digits>` (the high 64 bits of the hash first), always 32 digits. Builds from
+  before the texture cache (#124) wrote about one in eight of these names short (a formatting bug), so dumps from
+  them may carry short names.
 
 ### Hashes
 
@@ -189,15 +190,17 @@ outside the repository.
   (b)).
 - **Page-mode texture hash: XXH3_64bits over the VRAM words under the drawn rect**, row after row (the rect's texels
   turned into words: four texels a word for 4-bit, two for 8-bit). Checked for 103 of run (c)'s 211 names, the ones
-  whose rect lies within a single upload of our run; the others need the whole of VRAM at the time of the draw and
-  are checked with the cache (stage 1, Task 12). Two empty 4×1 rects in different places share one hash, which is the
-  hash of one zero word (run (c)).
+  whose rect lies within a single upload of our run; the others need the whole of VRAM at the time of the draw, which
+  only the cache has: played as a pack, 145 of the 211 are placed ([Which names are
+  compatible](#which-names-are-compatible)). Two empty 4×1 rects in different places share one hash, which is the hash
+  of one zero word (run (c)).
 - **Palette hash: XXH3_64bits over `max − min + 1` consecutive 16-bit palette entries starting at the palette's first
   entry.** For the full range and for used ranges starting at 0 these are entries `min`…`max`; for used ranges
   starting above 0 (`P1-5`, `P1-22`, `P1-231`, `P1-255`) it is the first `max − min + 1` entries, not `min`…`max`.
   Checked: 26 of 26 palette hashes of run (a) and 22 of 22 of run (b) equal the hash of entries in our run's uploads,
   palettes taken at 16-entry boundaries (black box vs. our run, 2026-11-16). That the start is the palette's own first
-  entry (from the draw's palette register) is checked with the cache (Task 12).
+  entry (from the draw's palette register) is what the cache does, and the black box's names placed as packs and the
+  font pack agree with it.
 
 ### Dumped images
 
@@ -394,23 +397,23 @@ All ours.
   again until what it shows changes. A page's scale is lowered until it takes at most a quarter of that budget. They
   are dropped whenever replacements reload.
 - Each real mode has replaced pipelines of its own (4-bit, 8-bit and direct, each with a sprite twin), compiled only
-  with the cache on: 13 texture modes with sprite shaders (7 with the cache off, 9 before this change), 7 without
-  (4 and 5).
+  with the cache on: 13 texture modes with sprite shaders and 7 without (with the cache off, 7 and 4).
 - VRAM uploads turn each 5-bit colour into `(c × 255 + 15) / 31` in integers and write that over 255, which every
-  GPU stores exactly, instead of `c / 31`, which a GPU may store one step off. Fills already did. Frames on the Mac,
-  whose GPU rounded exactly before, are byte-identical before and after (Metal, Vulkan, OpenGL; 1× and 4×).
+  GPU stores exactly, instead of `c / 31`, which a GPU may store one step off. Fills already did. On the Mac, whose
+  GPU already rounded exactly, frames didn't change with it (Metal, Vulkan, OpenGL; 1× and 4×).
 - Replaced draws pick the same texel as other draws (rounding at 1× or with forced rounding, as the renderer does,
   and never for sprites, which have pipelines of their own) and the position within it. Checked 2026-11-17 over
   Vagrant Story's opening (12,000 frames, frames and VRAM every 300) with packs of our own 1× dumps: the upload-mode
   dumps (39), the same cut to their top halves (so draws sample covered and uncovered texels), 160 page-mode dumps
   and 18 direct-colour (`C16`) page dumps: frames and VRAM byte-identical to the cache off at 1× and 4× on Metal,
-  Vulkan (MoltenVK) and OpenGL. The marked pack draws the same frames as before this change; a marked `C16` pack
-  shows its marks where the title menu's direct-colour texture is drawn, at 4×.
+  Vulkan (MoltenVK) and OpenGL. The marked pack draws the same frames as when replaced pages were drawn alone, before
+  they were drawn over live VRAM (#128); a marked `C16` pack shows its marks where the title menu's direct-colour
+  texture is drawn, at 4×.
 - Checked the same way on Windows (RTX 4090, MSVC Release build), on D3D11, D3D12, Vulkan and OpenGL at 1× and 4×:
-  all four packs draw frames and VRAM byte-identical to the cache off. Before this change and the exact uploads, the
-  upload-mode pack differed in 29 of those 80 frames and VRAM dumps on all four. The exact uploads change frames with
-  the cache off there too: by 1 of 255 on the display, and by one 5-bit step in a few hundred VRAM pixels the GPU drew
-  from slightly different texels. With D3D11's and D3D12's debug layers on, both packs run to the end; Vulkan's
+  all four packs draw frames and VRAM byte-identical to the cache off. Without live VRAM and the exact uploads (#128),
+  the upload-mode pack differed in 29 of those 80 frames and VRAM dumps on all four. The exact uploads change frames
+  with the cache off there too: by 1 of 255 on the display, and by one 5-bit step in a few hundred VRAM pixels the GPU
+  drew from slightly different texels. With D3D11's and D3D12's debug layers on, both packs run to the end; Vulkan's
   validation layers aren't installed on either machine.
 - The same holds with PGXP on (which clamps texture coordinates, so the replaced shaders' clamped variant runs), on
   the Mac's three renderers and Windows' four at 1× and 4×; with forced rounding, true colour off, 4× MSAA and the
@@ -418,7 +421,7 @@ All ours.
   Vulkan, after a fix to how Vulkan binds the sets around a pushed texture set (without it, 30 of 80 frames differed
   there). With sprite texture filtering on, replaced sprites draw unfiltered, as above, so frames differ from the
   cache off.
-- Android: stage 2's `TextureCacheTest` passes on the emulators on Vulkan and OpenGL ES (3 of 3 each, the font pack
+- Android: `TextureCacheTest` passes on the emulators on Vulkan and OpenGL ES (3 of 3 each, the font pack
   drawing in the menu). Byte-for-byte checks there need the regression test runner, which doesn't build for Android
   (the app provides some of the core's host functions).
 - Not seen yet: a scene where a replaced page's GPU-rendered texels reach the screen. Vagrant Story's opening and the
@@ -440,7 +443,7 @@ dumped images were put in `replacements/` under their names and counted as place
 | `texupload-` P4, P8, STP4, STP8, full and reduced palette ranges | **Compatible** | All 64 names' texture and palette hashes reproduced by our functions from our run's uploads (`TextureCacheReference.OurHashesAreTheReferencesHashes`); as a pack, 30 of 32 placed (the other 2 aren't drawn the same way in our run) |
 | `texpage-` P4, P8, STP4, STP8 | **Compatible** | 103 of 211 hashes reproduced from single uploads; as a pack, 145 of 211 placed; the rest are animated (one rect with 23 hashes) or 4×1 strips of changing data, whose contents depend on CD timing |
 | `texupload-`/`texpage-` C16, STC16 | Our hashes, same rule | Not drawn in the opening; assumed to follow the same rule, unchecked |
-| Cropped names (a smaller rect than dumped) | Works here | Checked with our own dumps renamed (Task 11); the black box's behaviour not checked |
+| Cropped names (a smaller rect than dumped) | Works here | Checked with our own dumps renamed; the black box's behaviour not checked |
 | `vram-write-` | Unchanged | Pre-existing; names now always 32 digits |
 | The Vagrant Story HD dialogue font pack | **Works** | As published (its 161 files and `config.yaml`), from save states of the user's game (2026-11-17): in the command menu 39 of its names are placed and the menu's letters and the HUD's labels draw from the pack at 8×; in another scene 19; a cutscene's dialogue draws its text as one composed texture, which the pack doesn't cover (none placed, as in the opening) |
 
@@ -456,17 +459,15 @@ waited for each frame, so this shows the CPU side the cache adds):
 | Metal | 4× | 0.39 ms | 0.40 ms (+2.6%) | 0.44 ms (+13%) |
 | Vulkan (MoltenVK) | 1× | 0.30 ms | 0.31 ms (+3.3%) | 0.35 ms (+17%) |
 | Vulkan (MoltenVK) | 4× | 0.32 ms | 0.32 ms (+0%) | 0.36 ms (+13%) |
-
 | D3D11 (Windows, RTX 4090, MSVC build) | 1× | 0.30 ms | 0.30 ms (no cache: nothing to replace) | — |
 
-The differences with no pack are one step of the measurement's 0.01 ms resolution. On D3D11 the cache first cost
-0.02 ms a frame (+7%) with replacements on and an empty folder; since then the cache isn't created until the game has
-replacements, so that case costs nothing (0.30 and 0.31 ms medians, within the resolution). With our marked pack on
-D3D11: 0.36 ms (+20%). With a pack (218 of our own dumps
-at 4×, crops and an alias) on Metal at 1×: 0.39 ms against 0.34 ms off (+15%).
+The differences with no pack are one step of the measurement's 0.01 ms resolution. With replacements on and an empty
+folder the cache isn't created, so that case costs nothing (D3D11: 0.30 and 0.31 ms medians, within the resolution).
+With our marked pack on D3D11: 0.36 ms (+20%). With a pack (218 of our own dumps at 4×, crops and an alias) on Metal
+at 1×: 0.39 ms against 0.34 ms off (+15%).
 
 With replaced pages drawn over live VRAM (2026-11-17, same machine and stretch, three runs each, no frame dumps): our
 39 upload-mode dumps at 1× cost 0.36 ms a frame against 0.34 ms with the cache off on Metal at 1× (+6%), 0.39 against
 0.37 ms at 4× (+5%). The replaced pipelines (above) are compiled at start when the cache is on: on Metal, with the
-driver's own shader cache warm, 1.7 s against 0.8 s with the cache off (1.1 s with the cache on before this change);
-the first start after the shaders changed took 12 s, the driver compiling every new shader once.
+driver's own shader cache warm, 1.7 s against 0.8 s with the cache off; the first start after the shaders changed
+took 12 s, the driver compiling every new shader once.

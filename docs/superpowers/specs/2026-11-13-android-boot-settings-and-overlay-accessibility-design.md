@@ -1,7 +1,7 @@
 # Settings before a boot, sign-in off the queue, and overlays for TalkBack: design
 
-Batch G of the Android code review (`docs/reviews/2026-11-10-android-code-review.md`): the two findings of 1.13 that the
-status section still lists as open.
+Batch G of the Android code review (`docs/reviews/2026-11-10-android-code-review.md`, now in git history): the two
+findings of 1.13 that the status section still lists as open.
 
 ## Why
 

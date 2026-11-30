@@ -1,3 +1,6 @@
+<!-- SPDX-FileCopyrightText: 2026 GooseStation contributors -->
+<!-- SPDX-License-Identifier: GPL-3.0 -->
+
 # Releasing GooseStation
 
 ## Version numbers
@@ -39,14 +42,13 @@ progress, and a release for each would bury the ones worth installing.
    gh workflow run rolling-release.yml --ref master
    ```
 
-3. When the builds finish, the `create-release` job replaces the Preview release ("Preview 0.1-N-g…",
+3. When the builds finish, the `create-release` job replaces the Preview release ("Preview 0.3.1-N-g…",
    a prerelease) with the new builds and moves its tag, `preview`, to the commit.
 
-Preview is the only update channel, with a single release, so the release history does not grow with
-every build. Releases come from `master` only. The Rolling channel (`latest`, from a `dev` branch) that
-came with DuckStation's workflow was removed: there is no `dev` branch, so it never had a release. A
-saved `latest` falls back to Preview: desktop reads it as the build's own channel, and Android checks its
-build's channel without reading `UpdateTag`.
+Preview is the only update channel, with a single release, so the release history does not grow with every build.
+Releases come from `master` only. The Rolling channel (`latest`, from a `dev` branch) that came with DuckStation's
+workflow was removed: there is no `dev` branch, so it never had a release. A saved `latest` falls back to Preview:
+desktop reads it as the build's own channel, and Android checks its build's channel without reading `UpdateTag`.
 
 ## Versioned releases
 
@@ -102,8 +104,8 @@ release run can read it.
 ### The release key (once)
 
 **GooseStation's release key is the Android SDK's debug keystore on the maintainer's Mac** (`~/.android/debug.keystore`,
-alias `androiddebugkey`, the SDK's default passwords), chosen on 2026-11-10 and first used for Preview
-`0.1-592-ga6f1b03f7`. Every update has to be signed with it from now on:
+alias `androiddebugkey`, the SDK's default passwords). It has signed every published APK, from the first (Preview
+`0.1-592-ga6f1b03f7`), so every update has to be signed with it:
 
 - **Keep a copy outside `~/.android`.** The Android tools make a new debug keystore when that one is missing, and a
   new key can't sign updates for what's installed.
@@ -159,11 +161,10 @@ signed with it. For a fork of your own, or if the key is ever lost, the steps ar
   published.
 - `create-release` attaches the signed APK as `goosestation-android-arm64.apk`.
 
-The first signed run is the maintainer's check: run the workflow on `master` once the secrets are in, then install
-the APK. It went out on 2026-11-10, as Preview `0.1-592-ga6f1b03f7`. A debug install made before the debug ID existed
-has the release's ID; one built on the maintainer's Mac takes the release as an update, since the release key is that
-Mac's debug keystore. Today's debug builds have their own ID (`io.github.ilyalissoboi.goosestation.debug`) and stay
-beside it.
+After setting up a key, run the workflow on `master` once and install its APK to check it. Debug builds have their own
+ID (`io.github.ilyalissoboi.goosestation.debug`) and stay beside the release. A debug install made before that ID
+existed has the release's ID; one built on the maintainer's Mac takes the release as an update, since the release key
+is that Mac's debug keystore.
 
 ### Versions on Android
 
@@ -191,12 +192,12 @@ share desktop's `[AutoUpdater] CheckAtStartup`. The check:
 To check it after a release: install the previous release's APK, open the app (or Settings → Interface → Check now),
 and update from the library's banner. Version under Settings → Interface should then show the new number.
 
-**Apps before patch versions can't read one.** Builds up to 0.3's commits read a release's version with the
-`MAJOR.MINOR` pattern only, so a channel release titled with a patch version ("Preview 0.3.1") comes out unreadable to
-them, and they offer nothing. Before the first patch release, publish an ordinary Preview from `master` (its version
-is still `0.3-N`, which they read, and its app reads patch versions), and let Android installs take it from the
-updater; then tag and run the versioned release. An install that skipped that Preview needs the patch release's APK
-installed by hand, once: it has the same key and a higher code, so it installs over the old one and keeps its data.
+**Builds before `0.3-8-g1c184b419` can't read patch versions.** They read a release's version as `MAJOR.MINOR` only, so
+a release titled "Preview 0.3.1" or later comes out unreadable to them ("GitHub's answer couldn't be read") and they
+offer nothing. Such an install needs a newer APK installed by hand, once: it has the same key and a higher code, so it
+installs over the old one and keeps its data. An install of the Preview from `0.3-8-g1c184b419` itself, the commit 0.3.1
+was tagged on, reports "up to date" on 0.3.1's Preview, because the updater compares commits before codes; the next
+Preview from a later commit is offered as usual.
 
 ## Runtime resources
 

@@ -1,7 +1,7 @@
 # Test helpers: one copy of what the tests share
 
-Batch I of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, section 4.5). A
-pure move: no test checks anything it didn't, and no app code changes.
+Batch I of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, now in git history,
+section 4.5). A pure move: no test checks anything it didn't, and no app code changes.
 
 ## Why
 

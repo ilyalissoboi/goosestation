@@ -1,7 +1,7 @@
 # JNI_OnLoad as tables: design
 
-Batch D, part 2, of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, section 4.3,
-the `JNI_OnLoad` row). Part 1, the array helpers, merged in PR #94.
+Batch D, part 2, of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, now in git
+history, section 4.3, the `JNI_OnLoad` row). Part 1, the array helpers, merged in PR #94.
 
 ## Why
 

@@ -1,7 +1,7 @@
 # DataSync: the data folder mirror's runs, out of AppController
 
-Batch C, part 1, of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, finding
-3.1).
+Batch C, part 1, of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, now in git
+history, finding 3.1).
 
 ## Why
 

@@ -1,7 +1,7 @@
 # ShownPanel: the in-game menu's one side panel, as one field
 
-Batch O of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, findings 3.2 and
-1.7). It is what 3.2 has left.
+Batch O of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, now in git history,
+findings 3.2 and 1.7). It is what 3.2 has left.
 
 ## Why
 

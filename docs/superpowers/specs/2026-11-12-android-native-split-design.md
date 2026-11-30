@@ -1,7 +1,7 @@
 # Splitting android_host.cpp and jni_bridge.cpp by domain
 
-Batch C, part 4, of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, section 3.5,
-"jni_bridge.cpp and android_host.cpp have clear seams").
+Batch C, part 4, of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, now in git
+history, section 3.5, "jni_bridge.cpp and android_host.cpp have clear seams").
 
 ## Why
 

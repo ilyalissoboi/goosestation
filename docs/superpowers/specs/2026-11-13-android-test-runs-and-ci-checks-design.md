@@ -1,9 +1,9 @@
 # Android test runs and CI checks: the review's section 2 leftovers
 
-Batch H of the Android code review (`docs/reviews/2026-11-10-android-code-review.md`, section 2 and its "Still open"
-list). Two pull requests: **part 1, the test runs** (the tier script and `GameCallsTest`), then **part 2, CI and the
-build** (Lint, compiler warnings, toolchain versions, the emusync download, `CheckNoWindowDialogs`' tests, one docs
-line). They share no files; part 1 is built first.
+Batch H of the Android code review (`docs/reviews/2026-11-10-android-code-review.md`, now in git history, section 2 and
+its "Still open" list). Two pull requests: **part 1, the test runs** (the tier script and `GameCallsTest`), then **part
+2, CI and the build** (Lint, compiler warnings, toolchain versions, the emusync download, `CheckNoWindowDialogs`' tests,
+one docs line). They share no files; part 1 is built first.
 
 ## Why
 

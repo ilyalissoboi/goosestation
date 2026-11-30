@@ -1,8 +1,8 @@
 # CoreEvents: the core's callbacks, out of AppController
 
-Batch N of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, finding 3.1). It is
-the last step of `AppController`'s split, after `DataSync` (#89), `GameSession` (#113), `FolderSettings` (#114) and
-`Navigator` (#115).
+Batch N of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, now in git history,
+finding 3.1). It is the last step of `AppController`'s split, after `DataSync` (#89), `GameSession` (#113),
+`FolderSettings` (#114) and `Navigator` (#115).
 
 ## Why
 

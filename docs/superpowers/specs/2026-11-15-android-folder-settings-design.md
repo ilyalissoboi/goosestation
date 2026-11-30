@@ -1,7 +1,7 @@
 # FolderSettings: the saved folders, their grants and their changes, out of AppController
 
-Batch L of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, finding 3.1). It is
-the third step of `AppController`'s split, after `DataSync` (#89) and `GameSession` (#113).
+Batch L of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, now in git history,
+finding 3.1). It is the third step of `AppController`'s split, after `DataSync` (#89) and `GameSession` (#113).
 
 ## Why
 

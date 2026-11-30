@@ -1,8 +1,8 @@
 # Game-aware rows and pads: design
 
-Batch E, part 1, of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`): two rows of
-section 4.4, plus the row-naming item of section 5. Part 2, the "latest read" helper and `PostProcessingPage`'s refusal
-helper, is a pure refactor in a separate design.
+Batch E, part 1, of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, now in git
+history): two rows of section 4.4, plus the row-naming item of section 5. Part 2, the "latest read" helper and
+`PostProcessingPage`'s refusal helper, is a pure refactor in a separate design.
 
 ## Why
 

@@ -1,7 +1,7 @@
 # Latest reads and refusals: design
 
-Batch E, part 2, of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`): the last
-two rows of section 4.4. Part 1, the game-aware rows and `Pads`, merged in PR #97.
+Batch E, part 2, of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, now in git
+history): the last two rows of section 4.4. Part 1, the game-aware rows and `Pads`, merged in PR #97.
 
 ## Why
 

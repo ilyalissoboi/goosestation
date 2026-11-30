@@ -149,7 +149,8 @@ and the order of implementation.
 
 ## Built (2026-11-29)
 
-What changed from the above while building (plan `docs/superpowers/plans/2026-11-28-full-screen-bezels.md`):
+What changed from the above while building (plan `docs/superpowers/plans/2026-11-28-full-screen-bezels.md`, now in git
+history):
 
 - **No preset family honours the aspect as shipped.** Drawn on a 1920×1080 screen with a 16:9 picture, koko-aio-ng
   and scanline-classic both place a 4:3 picture by their own parameters (koko-aio reads the aspect only with its

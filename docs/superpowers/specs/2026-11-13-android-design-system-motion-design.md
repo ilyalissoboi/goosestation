@@ -1,7 +1,7 @@
 # Design system: touch targets, motion and shadows
 
-Batch F of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, section 6). Some of
-section 6 has already been fixed since the review:
+Batch F of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, now in git history,
+section 6). Some of section 6 has already been fixed since the review:
 - the "Set for this game" mark's font;
 - What's new's styles, and its lines no longer fake buttons;
 - rows with nothing to activate no longer announced as buttons;

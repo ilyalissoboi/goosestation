@@ -1,7 +1,7 @@
 # The controllers screens: the page's state and actions, not their fields
 
-Batch P of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, finding 3.5's
-controllers row). It is what 3.5 has left.
+Batch P of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, now in git history,
+finding 3.5's controllers row). It is what 3.5 has left.
 
 ## Why
 

@@ -1,7 +1,8 @@
 # JNI array helpers: design
 
-Batch D, part 1, of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, section 4.3,
-the "Java object marshalling" row). Part 2, `JNI_OnLoad`'s lookups as one checked table, is a separate design.
+Batch D, part 1, of the Android code review's clean-ups (`docs/reviews/2026-11-10-android-code-review.md`, now in git
+history, section 4.3, the "Java object marshalling" row). Part 2, `JNI_OnLoad`'s lookups as one checked table, is a
+separate design.
 
 ## Why
 

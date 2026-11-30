@@ -912,8 +912,7 @@ desktop's: `StageCount`, and `[PostProcessing/Stage1] ShaderName` with the stage
   the chain.": the core turns the whole chain off with "Failed to compile post-processing shader …". A stage whose
   shader this install hasn't got says "Not found in this install's shaders: …" in the same way. Both can still be
   moved and removed. On the emulator's GPU the slowest shader took 2.2 ms a frame (`edge-smoothing/super-xbr`); under
-  SwiftShader, a CPU renderer, `crt-lottes` halved the frame rate. On the AYN Thor every shader keeps the full frame rate
-  (see "Post-processing on the Thor" under its results).
+  SwiftShader, a CPU renderer, `crt-lottes` halved the frame rate. On the AYN Thor every shader keeps the full frame rate.
 - **For a game**, each chain is the game's own or the global one, as the core takes it: the game's file's chain
   applies, whole, only while the file sets that chain's `Enabled`. Its On row is "Use global (On)", On and Off.
   Picking On or Off gives the game its own chain: a copy of the global one, unless the file already has stages of its
@@ -1515,8 +1514,7 @@ now**, which says what it found, and the version. In a build that can't update, 
   implicit int-to-float conversions (`float / const int`), which GLSL ES rejects. They aren't offered there.
   `crt/crt-hyllian-sinc.fx` doesn't load anywhere (desktop too): `data/resources` lacks the
   `../misc/include/mask.fxh` and `geom.fxh` it includes. Slang presets run under both renderers, on the emulators
-  and on the AYN Thor's Adreno 740 (see "Slang presets on the Thor"). Packs aren't downloaded in the app yet (stage 2
-  of the slang design).
+  and on the AYN Thor's Adreno 740.
 
 - **Memory card editor:** edits held in memory are lost if Android ends the process while the app is in the
   background, without a notice afterwards. Cards from outside the data folder come in only through Import card, and

@@ -9,7 +9,7 @@ up, not yet confirmed, are marked *(writer's call)*; calls the builder may make 
 ## Intent
 
 The Android app has six settings pages (Controllers, Graphics, Achievements, Memory cards, BIOS, Folders) holding a
-dozen of desktop's settings; everything else is changed by editing `settings.ini` by hand (`docs/android.md`,
+dozen of desktop's settings; everything else is changed by editing `settings.ini` by hand (`docs/android-app.md`,
 "Changing settings"). This brings Android's settings to **everything desktop has that makes sense on Android**,
 including **settings for each game** *(the player's choice)*, built in stages. A player who knows desktop, or follows
 a guide written for it, finds each setting where desktop has it.
@@ -29,7 +29,7 @@ a guide written for it, finds each setting where desktop has it.
   `gamesettings/<serial>.ini` (`system.cpp:1163-1171, 1384-1445`), and `gamesettings/` is mirrored. The serial is the
   set's first for a disc set the database knows, and otherwise the running disc's own (or its `HASH-…`,
   `system.cpp:4053, 4076`), so the discs of an M3U or a name group that the database doesn't know as a set each have
-  their own file, unlike Android's tile, which keeps their saves under one key (`docs/android.md`, the library).
+  their own file, unlike Android's tile, which keeps their saves under one key (`docs/android-app.md`, the library).
   A game's file that names `[ControllerPorts] InputProfileName` (without `UseGameSettingsForController`) loads that
   input profile from the mirrored `inputprofiles/` (`system.cpp:1408-1412`). Nothing on Android creates or edits them, and a page's change to `settings.ini` is silently overridden
   while a game whose file sets the same key runs.

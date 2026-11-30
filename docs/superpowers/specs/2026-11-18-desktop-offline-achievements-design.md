@@ -11,7 +11,7 @@ while writing this up, not yet confirmed, are marked *(writer's call)*; calls th
 
 On Android, RetroAchievements keep working without a connection: unlocks and leaderboard entries are kept on disk
 and sent, backdated, once the network is back, and a game started offline runs in casual mode from the set saved at
-its last online start (`docs/superpowers/specs/2026-11-02-android-offline-achievements-design.md`, `docs/android.md`
+its last online start (`docs/superpowers/specs/2026-11-02-android-offline-achievements-design.md`, `docs/android-app.md`
 "RetroAchievements without a connection"). The queue is shared core code, but only Android turns it on. This brings
 **all of it to desktop, as on Android, always on** *(the player's choice)*, with the same words in Qt and Big Picture.
 

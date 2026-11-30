@@ -16,7 +16,7 @@ The library shows every game in one fixed order, as a grid or a list, and gets h
 
 ## What exists
 
-- **The library** (`ui/LibraryScreen.kt`, `ui/GameTile.kt`, `ui/GameListRow.kt`; `docs/android.md`, "Running it"):
+- **The library** (`ui/LibraryScreen.kt`, `ui/GameTile.kt`, `ui/GameListRow.kt`; `docs/android-app.md`, "Running it"):
   a cover grid or a list (`[UI] GameListGridView`), a top bar of buttons with an icon and a word (**List**/**Grid**,
   **Settings**, **Refresh**, the last drawn with `GsIcons.sync`) that wraps in a `FlowRow` (`LibraryScreen.kt:135-171`),
   the sync badge when sync is on, and banners. `OrientationLayoutTest` checks it at 640×360 (the Thor), 800×360 and
@@ -84,7 +84,7 @@ The library shows every game in one fixed order, as a grid or a list, and gets h
   first disc's *(writer's call)*.
 - **Kept in Big Picture's keys** (`[Main] FullscreenUIGameSort`, `FullscreenUIGameSortReverse`) in `settings.ini`,
   so a data folder shared with desktop sorts the same in Big Picture *(writer's call)*. They're written only once the
-  player changes the sort, as every setting is (`docs/android.md`); until then Android sorts by Title while Big
+  player changes the sort, as every setting is (`docs/android-app.md`); until then Android sorts by Title while Big
   Picture's own default is Type *(writer's call)*.
 - After a sort change, the focus goes back to the Sort button, as the design system's choice list returns it, and the
   grid keeps the game last focused in view, so Down reaches it wherever it moved *(writer's call)*.

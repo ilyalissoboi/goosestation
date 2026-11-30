@@ -16,9 +16,9 @@ its library tile** *(the player's choice: in the game and from the library)*.
 
 ## What exists
 
-- **The in-game slot panel** (`ui/SlotPanel.kt`, `docs/android.md` "The in-game menu"): Save lists Slot 1 to 10, Load
-  lists the slots that hold a save with **Resume** (the resume state) first and **Other saves** (states still under a
-  disc's serial) after; screenshots, "Saved"/"Empty" and the time; replacing asks in the panel. States are the core's
+- **The in-game slot panel** (`ui/SlotPanel.kt`, `docs/android-app.md` "The in-game menu"): Save lists Slot 1 to 10,
+  Load lists the slots that hold a save with **Resume** (the resume state) first and **Other saves** (states still under
+  a disc's serial) after; screenshots, "Saved"/"Empty" and the time; replacing asks in the panel. States are the core's
   `savestates/<key>_<n>.sav` under the game's key, mirrored to the data folder. Multi-disc rows say their disc, and a
   state loads on its own disc.
 - **The core:** `PER_GAME_SAVE_STATE_SLOTS` and `GLOBAL_SAVE_STATE_SLOTS` are 10 each (`system.h:85-86`); global slots

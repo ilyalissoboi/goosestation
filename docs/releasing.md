@@ -1,3 +1,6 @@
+<!-- SPDX-FileCopyrightText: 2026 GooseStation contributors -->
+<!-- SPDX-License-Identifier: GPL-3.0 -->
+
 # Releasing GooseStation
 
 ## Version numbers
@@ -31,7 +34,7 @@ git push origin 0.2
 Releases are published by hand only. In this stage of development most pushes are work in
 progress, and a release for each would bury the ones worth installing.
 
-1. Make sure the commit to release is on `master` (or `dev`) and its CI run passed.
+1. Make sure the commit to release is on `master` and its CI run passed.
 2. Run the **Create rolling release** workflow on that branch: Actions > Create rolling release >
    Run workflow, or
 
@@ -44,10 +47,13 @@ progress, and a release for each would bury the ones worth installing.
 
 | Branch | Release tag | Release |
 |---|---|---|
-| `master` | `preview` | "Preview 0.1-N-g…", a prerelease |
-| `dev` | `latest` | "Rolling release 0.1-N-g…" |
+| `master` | `preview` | "Preview 0.3.1-N-g…", a prerelease |
+| `dev` | `latest` | "Rolling release 0.3.1-N-g…", not marked Latest |
 
-Each channel has a single release, so the release history does not grow with every build.
+Each channel has a single release, so the release history does not grow with every build. Only Preview is in use:
+there is no `dev` branch today, so no Rolling release and no `latest` tag, though the update channel setting still
+offers `latest` (Rolling on Android), which finds nothing. The workflow still builds `dev` on push and publishes its
+Rolling release when run there, so a `dev` branch would bring the channel back as it was.
 
 ## Versioned releases
 
@@ -76,7 +82,8 @@ Before publishing anything, `create-release` checks that the run is on `master`,
 `MAJOR.MINOR` or `MAJOR.MINOR.PATCH` (the tag is on this commit; a later push to `master` makes it `0.2-1-g…`), that the
 notes exist, and that the version has no release yet. It then replaces Preview ("Preview 0.2"), and publishes
 "GooseStation 0.2" with the same files and the notes. The builds name the Preview channel for updates, so they're
-offered the next Preview. dev's Rolling release isn't marked Latest, so it can't take that from a versioned release.
+offered the next Preview. A Rolling release from `dev` isn't marked Latest, so it couldn't take that from a versioned
+release.
 
 ## The updater
 
@@ -103,8 +110,8 @@ release run can read it.
 ### The release key (once)
 
 **GooseStation's release key is the Android SDK's debug keystore on the maintainer's Mac** (`~/.android/debug.keystore`,
-alias `androiddebugkey`, the SDK's default passwords), chosen on 2026-11-10 and first used for Preview
-`0.1-592-ga6f1b03f7`. Every update has to be signed with it from now on:
+alias `androiddebugkey`, the SDK's default passwords). It has signed every published APK, from the first (Preview
+`0.1-592-ga6f1b03f7`), so every update has to be signed with it:
 
 - **Keep a copy outside `~/.android`.** The Android tools make a new debug keystore when that one is missing, and a
   new key can't sign updates for what's installed.
@@ -160,11 +167,10 @@ signed with it. For a fork of your own, or if the key is ever lost, the steps ar
   published.
 - `create-release` attaches the signed APK as `goosestation-android-arm64.apk`.
 
-The first signed run is the maintainer's check: run the workflow on `master` once the secrets are in, then install
-the APK. It went out on 2026-11-10, as Preview `0.1-592-ga6f1b03f7`. A debug install made before the debug ID existed
-has the release's ID; one built on the maintainer's Mac takes the release as an update, since the release key is that
-Mac's debug keystore. Today's debug builds have their own ID (`io.github.ilyalissoboi.goosestation.debug`) and stay
-beside it.
+After setting up a key, run the workflow on `master` once and install its APK to check it. Debug builds have their own
+ID (`io.github.ilyalissoboi.goosestation.debug`) and stay beside the release. A debug install made before that ID
+existed has the release's ID; one built on the maintainer's Mac takes the release as an update, since the release key
+is that Mac's debug keystore.
 
 ### Versions on Android
 
@@ -192,15 +198,12 @@ CheckAtStartup` and `UpdateTag`. The check:
 To check it after a release: install the previous release's APK, open the app (or Settings → Interface → Check now),
 and update from the library's banner. Version under Settings → Interface should then show the new number.
 
-**Apps before patch versions can't read one.** Builds up to 0.3's commits read a release's version with the
-`MAJOR.MINOR` pattern only, so a channel release titled with a patch version ("Preview 0.3.1") comes out unreadable to
-them, and they offer nothing. Before the first patch release, publish an ordinary Preview from `master` (its version
-is still `0.3-N`, which they read, and its app reads patch versions), and let Android installs take it from the
-updater; then tag and run the versioned release. An install that skipped that Preview needs the patch release's APK
-installed by hand, once: it has the same key and a higher code, so it installs over the old one and keeps its data.
-With the tag on that Preview's commit, as 0.3.1 was (on `0.3-8-g1c184b419`), installs that took it report "up to
-date": the updater compares commits before codes, and they already run the release's code under the older number.
-They're offered the next Preview from a later commit as usual.
+**Builds before `0.3-8-g1c184b419` can't read patch versions.** They read a release's version as `MAJOR.MINOR` only, so
+a release titled "Preview 0.3.1" or later comes out unreadable to them ("GitHub's answer couldn't be read") and they
+offer nothing. Such an install needs a newer APK installed by hand, once: it has the same key and a higher code, so it
+installs over the old one and keeps its data. An install of the Preview from `0.3-8-g1c184b419` itself, the commit 0.3.1
+was tagged on, reports "up to date" on 0.3.1's Preview, because the updater compares commits before codes; the next
+Preview from a later commit is offered as usual.
 
 ## Runtime resources
 

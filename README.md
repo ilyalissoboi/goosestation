@@ -50,7 +50,7 @@ its own Android app, written for controllers first with touch controls for phone
  - Emulated CPU overclocking.
  - Integrated and remote debugging.
  - Multitap controllers (up to 8 devices).
- - RetroAchievements, without a connection too ([below](#retroachievements-without-a-connection)).
+ - RetroAchievements, without a connection too: unlocks are kept and sent later.
  - Video capture with Media Foundation (Windows) and [FFmpeg](https://www.ffmpeg.org/) (All Platforms) backends.
 
 ## System Requirements
@@ -84,15 +84,6 @@ For these games, make sure that the CD image and its corresponding SBI (.sbi) fi
 For example, if your disc image was named `Spyro3.cue`, you would place the SBI file in the same directory, and name it `Spyro3.sbi`.
 
 CHD images with built-in subchannel information are also supported.
-
-## RetroAchievements without a connection
-
-Nothing earned is lost for want of a connection, on desktop (Qt and Big Picture) and Android alike. Every unlock and
-leaderboard entry is written to `achievements/queue.json` in the user directory before it's sent, and sent later if it
-can't go now (the queue never holds the login token). Without a connection you stay signed in and GooseStation tries again
-every two minutes and at each game start. A game started online once can start offline too, in casual mode, from the
-achievement set saved then. The settings, Big Picture's pause menu and the achievements screen say what's waiting to
-be sent.
 
 ## Contributing
 

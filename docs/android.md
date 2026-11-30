@@ -912,7 +912,8 @@ desktop's: `StageCount`, and `[PostProcessing/Stage1] ShaderName` with the stage
   the chain.": the core turns the whole chain off with "Failed to compile post-processing shader …". A stage whose
   shader this install hasn't got says "Not found in this install's shaders: …" in the same way. Both can still be
   moved and removed. On the emulator's GPU the slowest shader took 2.2 ms a frame (`edge-smoothing/super-xbr`); under
-  SwiftShader, a CPU renderer, `crt-lottes` halved the frame rate. On the AYN Thor every shader keeps the full frame rate.
+  SwiftShader, a CPU renderer, `crt-lottes` halved the frame rate. On the AYN Thor every shader keeps the full frame
+  rate.
 - **For a game**, each chain is the game's own or the global one, as the core takes it: the game's file's chain
   applies, whole, only while the file sets that chain's `Enabled`. Its On row is "Use global (On)", On and Off.
   Picking On or Off gives the game its own chain: a copy of the global one, unless the file already has stages of its

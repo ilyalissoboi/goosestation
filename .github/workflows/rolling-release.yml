@@ -233,6 +233,13 @@ jobs:
       with:
         fetch-depth: 0
 
+    # Two items in one cell of a Qt form or grid layout leave the second unplaced, which Qt only warns about at run
+    # time (scripts/qt/check_ui_layouts.py). Checked here, first, since this job runs on every pull request.
+    - name: Check the Qt layouts
+      run: |
+        python3 -m unittest discover -s scripts/qt/tests -t scripts/qt
+        python3 scripts/qt/check_ui_layouts.py src
+
     - name: Install packages
       shell: bash
       run: |

@@ -31,7 +31,7 @@ the Android side: JNI calls, screens and bindings.
 
 ### The menu
 
-Back, or Select + Start held for one second, pauses the game and opens the menu, as today (see `docs/android.md`,
+Back, or Select + Start held for one second, pauses the game and opens the menu, as today (see `docs/android-app.md`,
 "Leaving a game"; the triggers, release-on-open and release-on-resume behaviour don't change). The menu panel shows
 the "Paused" eyebrow, the game's title and details, then these rows, in this order:
 

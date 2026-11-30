@@ -29,7 +29,7 @@ GooseStation follows it for the rendering glue and pack management, but **not** 
   `RemoveStage`, `MoveStageUp/Down`, `SetStageOption` edit chains; `GetAvailableShaderNames` lists shaders.
 - **UIs for the chains:** Qt (`postprocessingsettingswidget.cpp`, `postprocessingchainconfigwidget.ui`: a tab per
   chain, an add-shader list, a stage's options) and Android (the Post-processing page from settings stage 4,
-  `docs/android.md`, "Post-processing") edit both chains, globally and per game. Big Picture's post-processing page
+  `docs/android-app.md`, "Post-processing") edit both chains, globally and per game. Big Picture's post-processing page
   (`fullscreen_ui.cpp:4917`) edits only the global display chain: it isn't among the per-game pages
   (`fullscreen_ui.cpp:2881-2884`). Android's add-shader list loads every shader's metadata before offering it
   (`android/app/src/cpp/android_host.cpp:915-937`), far too slow for thousands of presets.

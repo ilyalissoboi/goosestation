@@ -27,8 +27,8 @@ so anyone can install GooseStation on Android and keep it up to date.
   skipped (`[AutoUpdater] LastVersion`, `autoupdaterdialog.cpp:543-566`), with **Skip This Update** and **Remind Me
   Later**. Settings: `[AutoUpdater] CheckAtStartup`, `UpdateTag`. Only `preview` exists on origin today; there's no
   `dev` branch or `latest` release yet.
-- **Install IDs** (`storage/FolderPrefs.kt:99-112`, `docs/android.md` "Changing settings"): each install keeps its ID
-  in its private preferences; a `settings.ini` stamped with another install's ID has its device-specific keys
+- **Install IDs** (`storage/FolderPrefs.kt:99-112`, `docs/android-app.md` "Changing settings"): each install keeps its
+  ID in its private preferences; a `settings.ini` stamped with another install's ID has its device-specific keys
   rewritten when read (renderer, Port 1 bindings, hotkeys, controller descriptors, game folders).
 - **R8 misses on record:** stripped JNI constructors failed `JNI_OnLoad` at launch (`dd2f53b3c`), and a stripped
   `HttpBridge` failed every HTTP request without crashing (`48a63307d`, `docs/android.md`).
@@ -69,11 +69,11 @@ so anyone can install GooseStation on Android and keep it up to date.
   again), the install ID (so the release adapts the folder's `settings.ini` as another install's: renderer, bindings,
   hotkeys and controllers reset), and the secrets kept in the Keystore (RetroAchievements token, sync keys), entered
   again.
-- **GooseStation Debug gets its own data folder** *(the player's choice)*: `docs/android.md` and the Thor checklist say
-  to pick a separate folder for it. Sharing one still works, but each switch between the apps resets the other's
+- **GooseStation Debug gets its own data folder** *(the player's choice)*: `docs/android-app.md` and the Thor checklist
+  say to pick a separate folder for it. Sharing one still works, but each switch between the apps resets the other's
   device settings (each adapts a `settings.ini` last written by another install) and memory card sync runs as two
-  devices over the same cards; the docs say so. Nothing is built for it. `docs/android.md` says so, and the tests, scripts and
-  docs that name the package use the debug ID.
+  devices over the same cards; the docs say so. Nothing is built for it. `docs/android-app.md` says so, and the tests,
+  scripts and docs that name the package use the debug ID.
 
 ### The update check
 

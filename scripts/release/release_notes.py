@@ -2,7 +2,7 @@
 # SPDX-FileCopyrightText: 2026 GooseStation contributors
 # SPDX-License-Identifier: GPL-3.0
 
-"""Turns docs/releases/MAJOR.MINOR.md into a GitHub release's notes.
+"""Turns docs/releases/<version>.md (0.2.md, 0.3.1.md) into a GitHub release's notes.
 
 GitHub shows every line break in a release's notes as a break, so the file's wrapped lines would come out broken:
 each paragraph and list item is joined onto one line. Headings, blank lines and fenced code stay as they are, and

@@ -24,7 +24,7 @@ on:
   workflow_dispatch:
     inputs:
       versioned:
-        description: Also publish a versioned release (master, at a MAJOR.MINOR tag; see docs/releasing.md)
+        description: Also publish a versioned release (master, at a version tag such as 0.3 or 0.3.1; see docs/releasing.md)
         type: boolean
         default: false
 
@@ -628,7 +628,8 @@ jobs:
 
       # The builds took their version from the same annotated tag (see docs/releasing.md). Without one they would all
       # report an empty version, so nothing is published. A versioned run is checked here too, before anything is
-      # published: master, exactly at a MAJOR.MINOR tag with no release yet, and release notes for it.
+      # published: master, exactly at a MAJOR.MINOR or MAJOR.MINOR.PATCH tag (PATCH 1 to 9) with no release yet, and
+      # release notes for it.
       - name: Get version
         id: version
         env:
@@ -647,8 +648,8 @@ jobs:
               echo "::error::Versioned releases are made from master only."
               exit 1
             fi
-            if ! [[ "${VERSION}" =~ ^[0-9]+\.[0-9]+$ ]]; then
-              echo "::error::${VERSION} is not a MAJOR.MINOR tag: tag this commit first, see docs/releasing.md."
+            if ! [[ "${VERSION}" =~ ^[0-9]+\.[0-9]+(\.[1-9])?$ ]]; then
+              echo "::error::${VERSION} is not a MAJOR.MINOR or MAJOR.MINOR.PATCH tag: tag this commit first, see docs/releasing.md."
               exit 1
             fi
             if [ ! -f "docs/releases/${VERSION}.md" ]; then
@@ -677,8 +678,8 @@ jobs:
       # release is replaced and its tag moved to this commit, so the history holds one release per channel. The channel
       # tags are lightweight, so git describe never picks them up as versions.
       #
-      # A versioned run also publishes "GooseStation MAJOR.MINOR" on the version's own annotated tag, from the same
-      # files, with docs/releases/MAJOR.MINOR.md as its notes (scripts/release/release_notes.py joins its wrapped
+      # A versioned run also publishes "GooseStation MAJOR.MINOR[.PATCH]" on the version's own annotated tag, from the
+      # same files, with docs/releases/<version>.md as its notes (scripts/release/release_notes.py joins its wrapped
       # lines, which GitHub would show as breaks, and leaves out its licence header). It is a full release, marked
       # Latest, and later runs never replace or delete it; dev's Rolling release isn't marked Latest, so it can't take
       # that from it. Its builds follow the Preview channel for updates.

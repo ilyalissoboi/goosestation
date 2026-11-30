@@ -77,7 +77,7 @@ worth doing, **P3** only if someone wants it.
 | Feature | What it does | Priority |
 |---|---|---|
 | Achievement UI | Progress indicators and their position and scale, pinning measured achievements, leaderboard trackers in the pause menu, unlock popups with points and categories, subsets; progress rings in the Qt game list. | P2 |
-| Offline progress and hash library | Tracking progress offline; achievement info in the game list. | P2 (unlocks kept and sent later, and games started offline, are done our own way on desktop and Android: README, "RetroAchievements without a connection") |
+| Offline progress and hash library | Tracking progress offline; achievement info in the game list. | P2 (unlocks kept and sent later, and games started offline, are done our own way on desktop and Android: [design record](superpowers/specs/2026-11-18-desktop-offline-achievements-design.md)) |
 | Encrypted login token | The token is no longer stored in plain text in the settings file. | **Done** our own way: kept out of `settings.ini` in `secrets.ini` (roadmap item 7), and in the Keystore on Android |
 | Registering the emulator | Not an upstream change, but a gap players see: RetroAchievements doesn't know GooseStation, so it's treated as an unknown emulator (its "Warning: Unknown Emulator" achievement unlocks). | P1 (roadmap Later list) |
 

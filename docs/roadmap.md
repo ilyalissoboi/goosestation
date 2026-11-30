@@ -53,7 +53,7 @@ Built and shipped, but not yet checked:
 | 14 | Text entry in Big Picture through the platforms' own keyboards, and pasting (#17) | — | 0.2 |
 | 15 | SDL3 in place of SDL2, as a drop-in (#19) | — | 0.2 |
 | 16 | The Android app, our own: library, in-game menu, achievements, sync, memory card editor, all of desktop's settings, touch controls, save states, covers, signed APKs and updates (from #23) | [android-app.md](android-app.md), its design records in [specs](superpowers/specs/README.md#android-app) | 0.2 |
-| — | RetroAchievements without a connection on desktop (#133), as on Android | [design](superpowers/specs/2026-11-18-desktop-offline-achievements-design.md), [README](../README.md#retroachievements-without-a-connection) | 0.2 |
+| — | RetroAchievements without a connection on desktop (#133), as on Android | [design](superpowers/specs/2026-11-18-desktop-offline-achievements-design.md) | 0.2 |
 | 17 | Slang shader presets through librashader, the shader browser and pack downloads, saved chains (#56, #58, #59) | [design](superpowers/specs/2026-11-07-slang-shaders-design.md) | 0.2 |
 | 20 | Hardware texture cache and per-texture replacement, playing DuckStation's packs, desktop and Android (#124 to #131) | [design](superpowers/specs/2026-11-16-texture-cache-design.md), [stage 3](superpowers/specs/2026-11-18-texture-cache-stage-3-design.md), [texture-replacement.md](texture-replacement.md) | 0.2 |
 | 21 | GPU work on its own thread, every renderer, desktop and Android (`[GPU] UseGPUThread`, #139) | [design](superpowers/specs/2026-11-20-gpu-thread-and-pacing-design.md) | 0.3 |

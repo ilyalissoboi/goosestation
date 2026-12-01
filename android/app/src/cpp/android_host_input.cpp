@@ -105,8 +105,12 @@ void AndroidHost::SurfaceChanged(ANativeWindow* window, s32 width, s32 height, f
         change = SetWindowOnGPUThread(window, width, height, scale, refresh_rate);
       },
       true);
+    // A stop queued before this (Exit game, then the library's screen taking the surface away) may have released the
+    // device, and ImGui with it, by the time this runs: then there's nothing left to tell.
     EmuThread::RunOnThread(
       [change]() {
+        if (!GPUThread::GetDeviceInfo().has_device)
+          return;
         if (change == WindowChange::Resized)
           Host::Internal::OnDisplayWindowResized();
         else if (change != WindowChange::None)

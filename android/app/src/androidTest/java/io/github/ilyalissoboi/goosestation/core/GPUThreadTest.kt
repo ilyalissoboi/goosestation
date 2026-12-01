@@ -22,7 +22,8 @@ import java.util.concurrent.TimeUnit
 /**
  * The GPU thread ([GPU] UseGPUThread) against the surface's life: the pictures it draws are the ones drawn without it,
  * and a surface destroyed, given back, resized, a pause, a renderer or a switch of its own mid-game, a state across
- * the switch and a stop under load all leave the game drawing, never crashed or hung.
+ * the switch and a stop under load all leave the game drawing, never crashed or hung; nor does the surface going as
+ * the game stops.
  *
  * Needs the emulator's /sdcard/GooseTest bios/ps-30j.bin, games/Vagrant Story (USA).chd and
  * savestates/SLUS-01040_2.sav (the command menu, a still picture but for its cursor); without them the tests are skipped.
@@ -220,6 +221,27 @@ class GPUThreadTest {
                 stopped = CountDownLatch(1)
                 NativeLibrary.shutdownGame()
                 assertTrue("stopped within 5 s", stopped.await(5, TimeUnit.SECONDS))
+            }
+        }
+
+    // Exit game from the menu: the game paused, the stop asked for, then the game screen's surface destroyed as the
+    // library comes up, while the core shuts down. The window change it hears of after the stop doesn't crash it.
+    @Test
+    fun theSurfaceGoingAsTheGameStopsDoesNotCrash() =
+        FrameReader(640, 480).use { frames ->
+            withSurface(frames) {
+                boot(frames, gpuThread = true)
+                NativeLibrary.setPaused(true)
+                Thread.sleep(500)
+                NativeLibrary.shutdownGame()
+                NativeLibrary.surfaceChanged(null, 0, 0, 1f, 0f)
+                assertTrue("stopped", stopped.await(20, TimeUnit.SECONDS))
+                // The window change queued behind the stop runs after it: still here once it has.
+                Thread.sleep(1_000)
+                NativeLibrary.surfaceChanged(frames.surface, 640, 480, 1f, 60f)
+                started = CountDownLatch(1)
+                NativeLibrary.startGame(disc, 1, false)
+                assertTrue("Vagrant Story boots again", started.await(60, TimeUnit.SECONDS))
             }
         }
 
